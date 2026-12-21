@@ -65,46 +65,47 @@ export function SignIn() {
     return (
       <Card title="Check your email">
         <p>
-          We sent a sign-in link to <strong className="break-all">{sentTo}</strong>. Tap the link,
-          or enter the code from the email here.
+          We sent a sign-in link to <strong className="break-all">{sentTo}</strong>. Tap the link in
+          that email to sign in. It can take a minute to arrive; check spam too.
         </p>
-        <form onSubmit={verify} className="mt-4" noValidate>
-          <label htmlFor="otp" className={label}>
-            Code
-          </label>
-          <input
-            id="otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className={`${input} max-w-48 tracking-widest`}
-          />
-          <ErrorNote>{error}</ErrorNote>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="submit" disabled={busy} className={btnPrimary}>
+        <button
+          type="button"
+          className={`${btnSecondary} mt-4`}
+          onClick={() => {
+            setSentTo(null);
+            setCode("");
+            setError(null);
+          }}
+        >
+          Use another email
+        </button>
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm font-semibold">Got a code instead?</summary>
+          <form onSubmit={verify} className="mt-3" noValidate>
+            <label htmlFor="otp" className={label}>
+              Code
+            </label>
+            <input
+              id="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className={`${input} max-w-48 tracking-widest`}
+            />
+            <ErrorNote>{error}</ErrorNote>
+            <button type="submit" disabled={busy} className={`${btnPrimary} mt-4`}>
               {busy ? "Checking…" : "Sign in"}
             </button>
-            <button
-              type="button"
-              className={btnSecondary}
-              onClick={() => {
-                setSentTo(null);
-                setCode("");
-                setError(null);
-              }}
-            >
-              Use another email
-            </button>
-          </div>
-        </form>
+          </form>
+        </details>
       </Card>
     );
   }
 
   return (
     <Card title="Sign in">
-      <p className="text-muted">No password needed. We&apos;ll email you a link and a code.</p>
+      <p className="text-muted">No password needed. We&apos;ll email you a sign-in link.</p>
       <form onSubmit={sendEmail} className="mt-4" noValidate>
         <label htmlFor="email" className={label}>
           Email
