@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1240e0" />
+    <title>Offline · Career agent</title>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #0b1020; background: #fff; }
+      main { max-width: 32rem; margin: 20vh auto 0; padding: 0 16px; }
+      h1 { font-size: 28px; line-height: 1.1; margin: 0 0 8px; }
+      button { margin-top: 16px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px;
+        background: #1240e0; color: #fff; font: inherit; font-weight: 600; }
+      @media (prefers-color-scheme: dark) { body { color: #eef1fb; background: #0a0d18; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You're offline</h1>
+      <p>Career agent needs a connection. Your data is safe; reconnect and try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

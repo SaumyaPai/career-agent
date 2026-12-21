@@ -1,0 +1,19 @@
+[project]
+name = "career-agent-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "db: needs a Postgres database (DATABASE_URL); skipped when it is not set",
+    "live: calls real external services; never run in CI",
+]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

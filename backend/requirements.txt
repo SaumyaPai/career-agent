@@ -1,0 +1,4 @@
+# Runtime dependencies (installed on Render)
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic-settings==2.16.4
