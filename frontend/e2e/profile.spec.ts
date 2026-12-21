@@ -3,7 +3,33 @@ import { json, PROFILE, signIn, stubSupabase, SUPABASE_REF } from "./helpers";
 
 // T1.10 (part): sign-in, resume upload and profile editing, on desktop and phone.
 
-test("signed-out visitors get the email sign-in", async ({ page }) => {
+test("sign in with email and password", async ({ page }) => {
+  await stubSupabase(page);
+  let body: Record<string, unknown> | null = null;
+  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/token**`, (route) => {
+    body = route.request().postDataJSON();
+    return json(
+      route,
+      {
+        error: "invalid_grant",
+        error_description: "Invalid login credentials",
+        msg: "Invalid login credentials",
+      },
+      400,
+    );
+  });
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).fill("tester@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("not-the-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Wrong email or password" }),
+  ).toBeVisible();
+  expect(body).toMatchObject({ email: "tester@example.com", password: "not-the-password" });
+});
+
+test("email link is still available", async ({ page }) => {
   await stubSupabase(page);
   let otpBody: Record<string, unknown> | null = null;
   await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/otp**`, (route) => {
@@ -11,10 +37,10 @@ test("signed-out visitors get the email sign-in", async ({ page }) => {
     return json(route, {});
   });
   await page.goto("/profile");
-  await page.getByLabel("Email").fill("tester@example.com");
+  await page.getByRole("button", { name: "Email me a sign-in link instead" }).click();
+  await page.getByLabel("Email", { exact: true }).fill("tester@example.com");
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  await expect(page.getByText("Tap the link in that email")).toBeVisible();
   await expect(page.getByLabel("Code")).toBeHidden();
   await page.getByText("Got a code instead?").click();
   await expect(page.getByLabel("Code")).toBeVisible();
@@ -94,5 +120,6 @@ test("sign out returns to the sign-in form", async ({ page }) => {
   await page.route("**/me/profile", (route) => json(route, { profile: null, resume: null }));
   await page.goto("/profile");
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
 });

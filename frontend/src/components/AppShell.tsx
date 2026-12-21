@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AuthProvider, useAuth } from "./AuthProvider";
-import { SignIn } from "./SignIn";
+import { SetNewPassword, SignIn } from "./SignIn";
 
 const NAV = [
   { href: "/", name: "Home" },
@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 /** Shows the sign-in form until the user is signed in, then renders children with the token. */
 export function RequireLogin({ children }: { children: (token: string) => React.ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, loading, recovery } = useAuth();
   if (loading) {
     return (
       <p role="status" className="text-muted">
@@ -74,5 +74,6 @@ export function RequireLogin({ children }: { children: (token: string) => React.
     );
   }
   if (!session) return <SignIn />;
+  if (recovery) return <SetNewPassword />;
   return <>{children(session.access_token)}</>;
 }
