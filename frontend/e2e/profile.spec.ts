@@ -1,0 +1,95 @@
+import { expect, test } from "@playwright/test";
+import { json, PROFILE, signIn, stubSupabase, SUPABASE_REF } from "./helpers";
+
+// T1.10 (part): sign-in, resume upload and profile editing, on desktop and phone.
+
+test("signed-out visitors get the email sign-in", async ({ page }) => {
+  await stubSupabase(page);
+  let otpBody: Record<string, unknown> | null = null;
+  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/otp**`, (route) => {
+    otpBody = route.request().postDataJSON();
+    return json(route, {});
+  });
+  await page.goto("/profile");
+  await page.getByLabel("Email").fill("tester@example.com");
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await expect(page.getByLabel("Code")).toBeVisible();
+  expect(otpBody).toMatchObject({ email: "tester@example.com" });
+});
+
+test("upload a resume, then edit the profile", async ({ page }) => {
+  await stubSupabase(page);
+  await signIn(page);
+  let profile: typeof PROFILE | null = null;
+  let auth = "";
+  await page.route("**/me/profile", async (route) => {
+    auth = route.request().headers()["authorization"] ?? "";
+    if (route.request().method() === "PUT") {
+      profile = { ...PROFILE, ...route.request().postDataJSON() };
+      return json(route, { profile });
+    }
+    return json(route, { profile, resume: null });
+  });
+  await page.route("**/me/resume", (route) => {
+    profile = PROFILE;
+    return json(
+      route,
+      {
+        profile,
+        resume: {
+          version: 1,
+          source_filename: "my-resume.pdf",
+          source_type: "pdf",
+          created_at: "",
+        },
+        extraction: "ai",
+      },
+      201,
+    );
+  });
+
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { name: "Resume" })).toBeVisible();
+  expect(auth).toBe("Bearer test-access-token");
+
+  await page.getByLabel("Resume file").setInputFiles({
+    name: "my-resume.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 fake"),
+  });
+  await expect(page.getByText("Resume read. Check the details")).toBeVisible();
+  await expect(page.getByText("Test Person")).toBeVisible();
+  await expect(page.getByText("Built a dashboard used by 40 people")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What search tools see" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit profile" }).click();
+  await page.getByLabel(/Skills/).fill("SQL, Figma, Python, Roadmapping");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: /^Roadmapping$/ })).toBeVisible();
+});
+
+test("a rejected file shows the server's reason", async ({ page }) => {
+  await stubSupabase(page);
+  await signIn(page);
+  await page.route("**/me/profile", (route) => json(route, { profile: null, resume: null }));
+  await page.route("**/me/resume", (route) =>
+    json(route, { detail: "This looks like a scanned PDF. Please upload a text PDF." }, 400),
+  );
+  await page.goto("/profile");
+  await page.getByLabel("Resume file").setInputFiles({
+    name: "scan.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 fake"),
+  });
+  await expect(page.getByRole("alert").filter({ hasText: "scanned PDF" })).toBeVisible();
+});
+
+test("sign out returns to the sign-in form", async ({ page }) => {
+  await stubSupabase(page);
+  await signIn(page);
+  await page.route("**/me/profile", (route) => json(route, { profile: null, resume: null }));
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Email")).toBeVisible();
+});

@@ -13,3 +13,22 @@ A phase is done when every test below passes in CI and the manual checks are sig
 | T0.5 | Manifest valid, icons correct size, iPhone tags present, service worker registered, offline page served | `frontend/e2e/pwa.spec.ts` |
 | T0.6 | No secrets committed | `secrets` job in `.github/workflows/ci.yml` (gitleaks) |
 | Manual | Deployed app shows Online; installs on phone; offline page in airplane mode | `docs/SETUP.md` checklist |
+
+## Phase 1: Profile and job tracks
+
+| ID | Test | Where |
+| --- | --- | --- |
+| T1.1 | PDF resume: text, sections and bullets extracted | `backend/tests/test_parser.py` |
+| T1.2 | Word (.docx) resume: same sections as the PDF | `backend/tests/test_parser.py` |
+| T1.3 | Rejects empty, wrong type, over 5 MB and scanned PDFs with a clear message; nothing saved | `backend/tests/test_parser.py`, `backend/tests/test_api.py` |
+| T1.4 | Profile extraction: AI result is checked against the resume text (made-up skills dropped); rules used when AI is down | `backend/tests/test_extract.py`, `backend/tests/test_api.py` |
+| T1.5 | Anonymised summary has no name, email, phone, links, employers or colleges | `backend/tests/test_anonymise.py` |
+| T1.6 | Login required (no token, expired, wrong signer, wrong audience = 401); users only see and change their own rows, in the API and in the database (RLS) | `backend/tests/test_api.py`, `backend/tests/test_rls.py` |
+| T1.7 | All 9 track presets load and are valid | `backend/tests/test_presets.py` |
+| T1.8 | Custom track from 2–3 job posts: only titles and keywords found in the posts are kept; no resume data sent | `backend/tests/test_custom_track.py` |
+| T1.9 | At most 3 active tracks (API 409 and database trigger); a paused 4th is allowed; city list max 5 | `backend/tests/test_api.py`, `backend/tests/test_rls.py`, `frontend/src/components/TracksScreen.test.tsx` |
+| T1.10 | Phone and desktop: email sign-in, resume upload, profile edit, add track, city order, 3-track limit, sign out, no sideways scroll | `frontend/e2e/profile.spec.ts`, `frontend/e2e/tracks.spec.ts`, unit tests in `frontend/src/**/*.test.tsx` |
+| Manual | Real sign-in email arrives; real resume upload on the deployed app | `docs/SETUP.md` Phase 1 checklist |
+
+Run the frontend E2E tests locally with the same fake Supabase values as CI:
+`NEXT_PUBLIC_SUPABASE_URL=https://fakeproj.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=x npm run build && npm run test:e2e`

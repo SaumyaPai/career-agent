@@ -50,6 +50,9 @@ jobs:
         working-directory: frontend
     env:
       NEXT_PUBLIC_API_URL: http://localhost:8000
+      # Fake values: E2E tests answer every Supabase call locally (see frontend/e2e/helpers.ts).
+      NEXT_PUBLIC_SUPABASE_URL: https://fakeproj.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: test-publishable-key
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4

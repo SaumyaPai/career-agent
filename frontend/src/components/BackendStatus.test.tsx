@@ -11,7 +11,9 @@ const healthy = () =>
 /** A fetch that never answers until aborted, like a sleeping server. */
 const hanging = (_url: RequestInfo | URL, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {
-    init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+    init?.signal?.addEventListener("abort", () =>
+      reject(new DOMException("aborted", "AbortError")),
+    );
   });
 
 describe("BackendStatus (T0.4)", () => {
