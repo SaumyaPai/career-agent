@@ -51,3 +51,62 @@ Four free accounts, each signed in with GitHub. Do them in this order: about 20 
 - [ ] App URL shows Backend **Online**
 - [ ] App installs on your phone and opens full screen
 - [ ] In airplane mode, opening the installed app shows the "You're offline" page
+
+---
+
+# Phase 1: sign-in, resume and AI keys
+
+About 15 minutes. Paste each value only into the website field named; never into a chat.
+
+## 7. Free AI keys
+
+1. **Groq** (reads your resume): open **console.groq.com** → sign in → **API Keys** → **Create API Key** named `career-agent`. Save it as `Groq key`.
+2. **Gemini** (backup for tasks with no personal data): open **aistudio.google.com** → **Get API key** → **Create API key**. Save it as `Gemini key`.
+
+Your resume text is only ever sent to Groq. Gemini's free tier may use what it receives to improve Google's models, so the app never sends it your resume or profile.
+
+## 8. Supabase sign-in settings
+
+1. Supabase → your project → **Project Settings** → **API Keys**. Copy the **Publishable key** (starts with `sb_publishable_`). Save it as `Publishable key`. (On older projects this is the `anon` key.)
+2. **Project Settings** → **General** or the page address gives the `Project ref`; the project URL is `https://<Project ref>.supabase.co`. Save it as `Supabase URL`.
+3. **Project Settings** → **JWT Keys**. If the current key type is **ECC** or **RSA**, nothing to do. If it says **Legacy JWT secret**, copy that secret and save it as `JWT secret` (used in step 9).
+4. **Authentication** → **URL Configuration**:
+   - **Site URL** = App URL
+   - **Redirect URLs** → **Add URL** = `App URL/**`
+5. **Authentication** → **Emails** → **Magic Link** template. In the message body, add a line: `Your code: {{ .Token }}` and save. The code lets you sign in inside the installed app, where email links open in the browser instead.
+6. Top bar → **Connect** → **Session pooler** → copy the URI. Replace `[YOUR-PASSWORD]` with your `DB password`. Save it as `Database URL`.
+
+## 9. Render: add the backend values
+
+Render → `career-agent-api` → **Environment** → **Add Environment Variable**:
+
+- `DATABASE_URL` = Database URL
+- `SUPABASE_URL` = Supabase URL
+- `GROQ_API_KEY` = Groq key
+- `GEMINI_API_KEY` = Gemini key
+- `SUPABASE_JWT_SECRET` = JWT secret (only if step 8.3 said Legacy)
+
+Save; Render redeploys.
+
+## 10. Vercel: add the frontend values
+
+Vercel → `career-agent` project → **Settings** → **Environment Variables**:
+
+- `NEXT_PUBLIC_SUPABASE_URL` = Supabase URL
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = Publishable key
+
+Then **Deployments** → newest → ⋯ → **Redeploy** (these values are built into the app, so it needs a fresh build).
+
+The new database tables are created automatically by the **Apply database migrations** workflow when the Phase 1 PR is merged.
+
+## Phase 1 sign-off checklist
+
+- [ ] CI is green on the PR, and **Apply database migrations** is green after merge
+- [ ] Profile page: enter your email, and the sign-in email arrives with a link and a code
+- [ ] Signing in by link (browser) and by code (installed app) both work
+- [ ] Upload your resume: name, skills and experience look right; fix anything with **Edit profile**
+- [ ] "What search tools see" has no name, phone, email, employers or college
+- [ ] Add tracks (e.g. AI Product Manager, Growth Product Manager) with cities in your order
+- [ ] A 4th track is added as paused
+
+The free Supabase email sender allows only a few sign-in emails per hour. If one doesn't arrive, wait a bit before asking again.

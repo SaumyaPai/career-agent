@@ -1,0 +1,100 @@
+"""T1.6 (DB part): row-level security lets a signed-in user see only their own rows."""
+
+import json
+import uuid
+
+import psycopg
+import pytest
+
+pytestmark = pytest.mark.db
+
+ALICE, BOB = uuid.uuid4(), uuid.uuid4()
+
+
+def _seed(url: str) -> None:
+    with psycopg.connect(url, autocommit=True) as conn:
+        for uid in (ALICE, BOB):
+            conn.execute("insert into auth.users (id) values (%s)", (uid,))
+            conn.execute(
+                "insert into public.profiles (user_id, full_name) values (%s, %s)",
+                (uid, f"user {uid}"),
+            )
+            conn.execute(
+                "insert into public.tracks (user_id, name, title_synonyms, keywords)"
+                " values (%s, 'AI PM', '{AI Product Manager}', '{PRD}')",
+                (uid,),
+            )
+            conn.execute(
+                "insert into public.resumes (user_id, version, source_filename, source_type,"
+                " raw_text) values (%s, 1, 'cv.pdf', 'pdf', 'text')",
+                (uid,),
+            )
+
+
+def _as(conn: psycopg.Connection, role: str, sub: uuid.UUID | None) -> None:
+    conn.execute(f"set role {role}")
+    claims = json.dumps({"sub": str(sub)}) if sub else ""
+    conn.execute("select set_config('request.jwt.claims', %s, false)", (claims,))
+
+
+@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes"])
+def test_user_sees_only_own_rows(migrated_db: str, table: str) -> None:
+    _seed(migrated_db)
+    with psycopg.connect(migrated_db) as conn:
+        _as(conn, "authenticated", ALICE)
+        rows = conn.execute(f"select user_id from public.{table}").fetchall()
+    assert rows == [(ALICE,)]
+
+
+@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes"])
+def test_anonymous_sees_nothing(migrated_db: str, table: str) -> None:
+    _seed(migrated_db)
+    with psycopg.connect(migrated_db) as conn:
+        _as(conn, "anon", None)
+        assert conn.execute(f"select count(*) from public.{table}").fetchone() == (0,)
+
+
+def test_user_cannot_write_rows_for_someone_else(migrated_db: str) -> None:
+    _seed(migrated_db)
+    with psycopg.connect(migrated_db) as conn:
+        _as(conn, "authenticated", ALICE)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute(
+                "insert into public.tracks (user_id, name, title_synonyms, keywords)"
+                " values (%s, 'x', '{x}', '{x}')",
+                (BOB,),
+            )
+
+
+def test_user_cannot_update_someone_elses_profile(migrated_db: str) -> None:
+    _seed(migrated_db)
+    with psycopg.connect(migrated_db) as conn:
+        _as(conn, "authenticated", ALICE)
+        cur = conn.execute(
+            "update public.profiles set full_name = 'hacked' where user_id = %s", (BOB,)
+        )
+        assert cur.rowcount == 0
+
+
+def test_fourth_active_track_is_rejected_by_database(migrated_db: str) -> None:
+    """T1.9 backstop: the database refuses a 4th active track."""
+    _seed(migrated_db)  # Alice already has 1 active track
+    with psycopg.connect(migrated_db, autocommit=True) as conn:
+        for i in range(2):
+            conn.execute(
+                "insert into public.tracks (user_id, name, title_synonyms, keywords)"
+                " values (%s, %s, '{x}', '{x}')",
+                (ALICE, f"track {i}"),
+            )
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(
+                "insert into public.tracks (user_id, name, title_synonyms, keywords)"
+                " values (%s, 'fourth', '{x}', '{x}')",
+                (ALICE,),
+            )
+        # An inactive 4th track is fine.
+        conn.execute(
+            "insert into public.tracks (user_id, name, title_synonyms, keywords, active)"
+            " values (%s, 'paused', '{x}', '{x}', false)",
+            (ALICE,),
+        )

@@ -1,0 +1,51 @@
+{
+  "slug": "consultant",
+  "name": "Consultant / Strategy",
+  "description": "Management consulting and strategy roles.",
+  "title_synonyms": [
+    "Business Consultant",
+    "Associate Consultant",
+    "Strategy Associate",
+    "Management Consultant",
+    "Analyst - Consulting"
+  ],
+  "keywords": [
+    "problem solving",
+    "market sizing",
+    "Excel",
+    "PowerPoint",
+    "financial modelling",
+    "stakeholder management",
+    "research",
+    "business strategy",
+    "case analysis",
+    "data analysis",
+    "presentations"
+  ],
+  "fit_rubric": [
+    "Structured thinking",
+    "Quantitative skills",
+    "Communication",
+    "Leadership",
+    "Business impact"
+  ],
+  "learning_topics": [
+    "Case interview prep",
+    "Market sizing",
+    "Industry primers",
+    "Consulting frameworks"
+  ],
+  "post_pillars": [
+    "Industry takes",
+    "Case breakdowns",
+    "Learning in public"
+  ],
+  "interview_topics": [
+    "Case interviews",
+    "Guesstimates",
+    "Fit interview",
+    "Behavioural"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

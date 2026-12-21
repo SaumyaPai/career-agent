@@ -1,0 +1,57 @@
+{
+  "slug": "data-scientist",
+  "name": "Data Scientist / ML Engineer",
+  "description": "Machine learning and data science roles.",
+  "title_synonyms": [
+    "Data Scientist",
+    "Machine Learning Engineer",
+    "ML Engineer",
+    "Applied Scientist",
+    "AI Engineer",
+    "Junior Data Scientist"
+  ],
+  "keywords": [
+    "Python",
+    "machine learning",
+    "deep learning",
+    "PyTorch",
+    "TensorFlow",
+    "scikit-learn",
+    "statistics",
+    "SQL",
+    "NLP",
+    "LLM",
+    "model deployment",
+    "feature engineering",
+    "MLOps",
+    "computer vision"
+  ],
+  "fit_rubric": [
+    "ML depth",
+    "Coding",
+    "Statistics",
+    "Projects and results",
+    "Communication"
+  ],
+  "learning_topics": [
+    "ML interview prep",
+    "LLM engineering",
+    "MLOps basics",
+    "Kaggle and projects"
+  ],
+  "post_pillars": [
+    "Model build logs",
+    "Paper explainers",
+    "Project showcases",
+    "Learning in public"
+  ],
+  "interview_topics": [
+    "ML fundamentals",
+    "Statistics",
+    "Coding",
+    "ML system design",
+    "Project deep dive"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

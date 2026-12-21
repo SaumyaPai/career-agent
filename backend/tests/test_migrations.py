@@ -1,35 +1,11 @@
 """T0.3: migrations apply to an empty database, and re-running them is a no-op."""
 
-import os
-import uuid
-from collections.abc import Iterator
-
 import psycopg
 import pytest
-from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 from scripts.apply_migrations import apply_all, migration_files
 
 pytestmark = pytest.mark.db
-
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
-
-@pytest.fixture
-def empty_db() -> Iterator[str]:
-    """A brand-new database, dropped after the test."""
-    if not DATABASE_URL:
-        pytest.skip("DATABASE_URL not set")
-    name = f"t_{uuid.uuid4().hex[:12]}"
-    with psycopg.connect(DATABASE_URL, autocommit=True) as admin:
-        admin.execute(f'create database "{name}"')
-    params = conninfo_to_dict(DATABASE_URL)
-    params["dbname"] = name
-    try:
-        yield make_conninfo(**params)
-    finally:
-        with psycopg.connect(DATABASE_URL, autocommit=True) as admin:
-            admin.execute(f'drop database if exists "{name}" with (force)')
 
 
 def test_migration_names_are_ordered_and_timestamped() -> None:
