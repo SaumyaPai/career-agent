@@ -1,0 +1,56 @@
+{
+  "slug": "data-analyst",
+  "name": "Data Analyst",
+  "description": "Data and product analytics roles.",
+  "title_synonyms": [
+    "Data Analyst",
+    "Product Analyst",
+    "Analytics Associate",
+    "Junior Data Analyst",
+    "Marketing Analyst"
+  ],
+  "keywords": [
+    "SQL",
+    "Python",
+    "pandas",
+    "Excel",
+    "Tableau",
+    "Power BI",
+    "statistics",
+    "A/B testing",
+    "cohort analysis",
+    "funnel analysis",
+    "dashboards",
+    "data visualisation",
+    "ETL",
+    "Looker"
+  ],
+  "fit_rubric": [
+    "SQL and Python",
+    "Statistics",
+    "Business sense",
+    "Visualisation",
+    "Communication"
+  ],
+  "learning_topics": [
+    "SQL interview questions",
+    "Statistics refreshers",
+    "Product analytics",
+    "Dashboard portfolios"
+  ],
+  "post_pillars": [
+    "Data stories",
+    "Analysis walkthroughs",
+    "Tool tips",
+    "Portfolio projects"
+  ],
+  "interview_topics": [
+    "SQL",
+    "Statistics",
+    "Product metrics",
+    "Case study",
+    "Behavioural"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

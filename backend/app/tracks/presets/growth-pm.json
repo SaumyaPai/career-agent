@@ -1,0 +1,57 @@
+{
+  "slug": "growth-pm",
+  "name": "Growth Product Manager",
+  "description": "Product roles owning acquisition, activation, retention and monetisation.",
+  "title_synonyms": [
+    "Growth Product Manager",
+    "Product Manager Growth",
+    "Associate Product Manager Growth",
+    "Growth PM",
+    "Product Growth Manager"
+  ],
+  "keywords": [
+    "funnel analysis",
+    "A/B testing",
+    "experimentation",
+    "retention",
+    "activation",
+    "cohort analysis",
+    "SQL",
+    "conversion",
+    "north star metric",
+    "pricing",
+    "user research",
+    "PRD",
+    "onboarding",
+    "lifecycle"
+  ],
+  "fit_rubric": [
+    "Analytics depth",
+    "Experimentation",
+    "Product sense",
+    "Business impact shown",
+    "Communication"
+  ],
+  "learning_topics": [
+    "Growth loops",
+    "Experiment design",
+    "Retention analysis",
+    "Pricing and monetisation",
+    "Growth case studies"
+  ],
+  "post_pillars": [
+    "Growth teardowns",
+    "Experiment learnings",
+    "Metrics explainers",
+    "Learning in public"
+  ],
+  "interview_topics": [
+    "Metrics and root cause",
+    "Experiment design",
+    "Product sense",
+    "Behavioural",
+    "Estimation"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

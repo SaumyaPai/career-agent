@@ -1,0 +1,52 @@
+{
+  "slug": "product-designer",
+  "name": "Product Designer",
+  "description": "UX and product design roles.",
+  "title_synonyms": [
+    "Product Designer",
+    "UX Designer",
+    "UI/UX Designer",
+    "Associate Product Designer",
+    "Interaction Designer"
+  ],
+  "keywords": [
+    "Figma",
+    "user research",
+    "wireframes",
+    "prototyping",
+    "usability testing",
+    "design systems",
+    "interaction design",
+    "information architecture",
+    "visual design",
+    "accessibility",
+    "journey mapping"
+  ],
+  "fit_rubric": [
+    "Portfolio quality",
+    "Research",
+    "Craft",
+    "Process",
+    "Communication"
+  ],
+  "learning_topics": [
+    "Portfolio reviews",
+    "Design systems",
+    "UX research methods",
+    "Design case studies"
+  ],
+  "post_pillars": [
+    "Design teardowns",
+    "Process walkthroughs",
+    "Portfolio pieces",
+    "Learning in public"
+  ],
+  "interview_topics": [
+    "Portfolio walkthrough",
+    "App critique",
+    "Design exercise",
+    "Behavioural"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

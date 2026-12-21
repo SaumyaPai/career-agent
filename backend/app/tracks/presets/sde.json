@@ -1,0 +1,61 @@
+{
+  "slug": "sde",
+  "name": "Software Engineer (SDE)",
+  "description": "Software development roles: backend, frontend and full stack.",
+  "title_synonyms": [
+    "Software Engineer",
+    "Software Development Engineer",
+    "SDE 1",
+    "SDE I",
+    "Backend Developer",
+    "Full Stack Developer",
+    "Frontend Developer",
+    "Associate Software Engineer"
+  ],
+  "keywords": [
+    "Python",
+    "Java",
+    "JavaScript",
+    "TypeScript",
+    "data structures",
+    "algorithms",
+    "REST APIs",
+    "SQL",
+    "Git",
+    "system design",
+    "React",
+    "Node.js",
+    "AWS",
+    "Docker",
+    "unit testing",
+    "microservices"
+  ],
+  "fit_rubric": [
+    "Coding depth",
+    "CS fundamentals",
+    "Projects",
+    "Stack match",
+    "Code quality"
+  ],
+  "learning_topics": [
+    "DSA practice",
+    "System design basics",
+    "Interview experiences",
+    "Backend engineering"
+  ],
+  "post_pillars": [
+    "Build logs",
+    "Tech explainers",
+    "Open-source work",
+    "Project showcases"
+  ],
+  "interview_topics": [
+    "DSA",
+    "Low-level design",
+    "System design",
+    "Behavioural",
+    "Project deep dive"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

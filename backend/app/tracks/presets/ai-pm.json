@@ -1,0 +1,60 @@
+{
+  "slug": "ai-pm",
+  "name": "AI Product Manager",
+  "description": "Product roles building AI and LLM features.",
+  "title_synonyms": [
+    "AI Product Manager",
+    "Product Manager AI",
+    "Product Manager - AI/ML",
+    "Associate Product Manager AI",
+    "Product Manager GenAI",
+    "AI PM"
+  ],
+  "keywords": [
+    "PRD",
+    "roadmap",
+    "LLM",
+    "generative AI",
+    "evals",
+    "RAG",
+    "prompt engineering",
+    "A/B testing",
+    "metrics",
+    "SQL",
+    "user research",
+    "experimentation",
+    "model evaluation",
+    "AI ethics",
+    "stakeholder management",
+    "prioritisation"
+  ],
+  "fit_rubric": [
+    "Product sense",
+    "AI and ML understanding",
+    "Analytics and metrics",
+    "Shipped work",
+    "Communication"
+  ],
+  "learning_topics": [
+    "AI PM interview prep",
+    "LLM evals for PMs",
+    "AI product strategy",
+    "RAG and agents basics",
+    "AI product case studies"
+  ],
+  "post_pillars": [
+    "Learning in public",
+    "AI product teardowns",
+    "Project showcases",
+    "Takes on AI news"
+  ],
+  "interview_topics": [
+    "Product sense",
+    "AI technical depth",
+    "Metrics and experimentation",
+    "Behavioural",
+    "Estimation"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

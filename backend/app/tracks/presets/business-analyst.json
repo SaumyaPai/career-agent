@@ -1,0 +1,56 @@
+{
+  "slug": "business-analyst",
+  "name": "Business Analyst",
+  "description": "Business and operations analyst roles.",
+  "title_synonyms": [
+    "Business Analyst",
+    "Associate Business Analyst",
+    "Operations Analyst",
+    "Strategy Analyst",
+    "Business Intelligence Analyst"
+  ],
+  "keywords": [
+    "SQL",
+    "Excel",
+    "Power BI",
+    "Tableau",
+    "dashboards",
+    "root cause analysis",
+    "stakeholder management",
+    "requirements gathering",
+    "process improvement",
+    "KPI tracking",
+    "data analysis",
+    "Python",
+    "forecasting",
+    "business case"
+  ],
+  "fit_rubric": [
+    "Analytical skills",
+    "Business impact",
+    "Tools",
+    "Communication",
+    "Problem solving"
+  ],
+  "learning_topics": [
+    "SQL for analysts",
+    "Case interview prep",
+    "Dashboard design",
+    "Business metrics"
+  ],
+  "post_pillars": [
+    "Data stories",
+    "Case studies",
+    "Tool tips",
+    "Learning in public"
+  ],
+  "interview_topics": [
+    "SQL",
+    "Case study",
+    "Guesstimates",
+    "Excel",
+    "Behavioural"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}

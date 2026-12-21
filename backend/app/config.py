@@ -16,6 +16,19 @@ class Settings(BaseSettings):
     # Optional regex for Vercel preview URLs, e.g. https://career-agent-.*\.vercel\.app
     allowed_origin_regex: str | None = None
 
+    # Postgres connection (Supabase: use the Session pooler string, it works over IPv4).
+    database_url: str | None = None
+    # Supabase project URL, used to check login tokens, e.g. https://abcd.supabase.co
+    supabase_url: str | None = None
+    # Only for projects still on the legacy shared JWT secret; new projects use signing keys.
+    supabase_jwt_secret: str | None = None
+
+    # AI providers (free tiers). Either can be empty; the app falls back to rules.
+    groq_api_key: str | None = None
+    groq_model: str = "llama-3.3-70b-versatile"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
+
     @field_validator("allowed_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:

@@ -1,0 +1,57 @@
+{
+  "slug": "product-manager",
+  "name": "Product Manager / APM",
+  "description": "General product management and associate PM roles.",
+  "title_synonyms": [
+    "Associate Product Manager",
+    "Product Manager",
+    "APM",
+    "Product Analyst",
+    "Junior Product Manager",
+    "Product Owner"
+  ],
+  "keywords": [
+    "PRD",
+    "roadmap",
+    "user research",
+    "prioritisation",
+    "RICE",
+    "wireframes",
+    "A/B testing",
+    "metrics",
+    "SQL",
+    "stakeholder management",
+    "agile",
+    "UAT",
+    "go-to-market",
+    "competitor analysis"
+  ],
+  "fit_rubric": [
+    "Product sense",
+    "Execution",
+    "Analytics",
+    "Shipped work",
+    "Communication"
+  ],
+  "learning_topics": [
+    "APM interview prep",
+    "Product case studies",
+    "Writing PRDs",
+    "Prioritisation frameworks"
+  ],
+  "post_pillars": [
+    "Product teardowns",
+    "Case studies",
+    "Learning in public",
+    "Project showcases"
+  ],
+  "interview_topics": [
+    "Product design",
+    "Metrics",
+    "Strategy",
+    "Behavioural",
+    "Estimation"
+  ],
+  "min_years": 0,
+  "max_years": 2
+}
