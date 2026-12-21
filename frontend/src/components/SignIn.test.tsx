@@ -28,6 +28,7 @@ describe("SignIn (T1.10)", () => {
     );
     expect(await screen.findByText("Check your email")).toBeInTheDocument();
 
+    await user.click(screen.getByText("Got a code instead?"));
     await user.type(screen.getByLabelText("Code"), "123 456");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(auth.verifyOtp).toHaveBeenCalledWith({
@@ -48,7 +49,8 @@ describe("SignIn (T1.10)", () => {
     );
     await user.type(screen.getByLabelText("Email"), "me@example.com");
     await user.click(screen.getByRole("button", { name: /email me/i }));
-    await user.type(await screen.findByLabelText("Code"), "111111");
+    await user.click(await screen.findByText("Got a code instead?"));
+    await user.type(screen.getByLabelText("Code"), "111111");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("didn't work");
   });
