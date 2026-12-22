@@ -27,8 +27,8 @@ A phase is done when every test below passes in CI and the manual checks are sig
 | T1.7 | All 9 track presets load and are valid | `backend/tests/test_presets.py` |
 | T1.8 | Custom track from 2–3 job posts: only titles and keywords found in the posts are kept; no resume data sent | `backend/tests/test_custom_track.py` |
 | T1.9 | At most 3 active tracks (API 409 and database trigger); a paused 4th is allowed; city list max 5 | `backend/tests/test_api.py`, `backend/tests/test_rls.py`, `frontend/src/components/TracksScreen.test.tsx` |
-| T1.10 | Phone and desktop: email sign-in, resume upload, profile edit, add track, city order, 3-track limit, sign out, no sideways scroll | `frontend/e2e/profile.spec.ts`, `frontend/e2e/tracks.spec.ts`, unit tests in `frontend/src/**/*.test.tsx` |
-| Manual | Real sign-in email arrives; real resume upload on the deployed app | `docs/SETUP.md` Phase 1 checklist |
+| T1.10 | Phone and desktop: create account, sign in with email and password, forgot password, resume upload, profile edit, add track, city order, 3-track limit, sign out, no sideways scroll | `frontend/e2e/profile.spec.ts`, `frontend/e2e/tracks.spec.ts`, unit tests in `frontend/src/**/*.test.tsx` |
+| Manual | Account confirmation email arrives; password sign-in works in the installed app; real resume upload on the deployed app | `docs/SETUP.md` Phase 1 checklist |
 
 Run the frontend E2E tests locally with the same fake Supabase values as CI:
 `NEXT_PUBLIC_SUPABASE_URL=https://fakeproj.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=x npm run build && npm run test:e2e`

@@ -3,19 +3,47 @@ import { json, PROFILE, signIn, stubSupabase, SUPABASE_REF } from "./helpers";
 
 // T1.10 (part): sign-in, resume upload and profile editing, on desktop and phone.
 
-test("signed-out visitors get the email sign-in", async ({ page }) => {
+test("sign in with email and password", async ({ page }) => {
   await stubSupabase(page);
-  let otpBody: Record<string, unknown> | null = null;
-  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/otp**`, (route) => {
-    otpBody = route.request().postDataJSON();
-    return json(route, {});
+  let body: Record<string, unknown> | null = null;
+  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/token**`, (route) => {
+    body = route.request().postDataJSON();
+    return json(
+      route,
+      {
+        error: "invalid_grant",
+        error_description: "Invalid login credentials",
+        msg: "Invalid login credentials",
+      },
+      400,
+    );
   });
   await page.goto("/profile");
-  await page.getByLabel("Email").fill("tester@example.com");
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  await expect(page.getByLabel("Code")).toBeVisible();
-  expect(otpBody).toMatchObject({ email: "tester@example.com" });
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).fill("tester@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("not-the-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Wrong email or password" }),
+  ).toBeVisible();
+  expect(body).toMatchObject({ email: "tester@example.com", password: "not-the-password" });
+});
+
+test("create an account, then confirm by email", async ({ page }) => {
+  await stubSupabase(page);
+  let body: Record<string, unknown> | null = null;
+  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/signup**`, (route) => {
+    body = route.request().postDataJSON();
+    return json(route, { id: "00000000-0000-4000-8000-000000000002", email: "new@example.com" });
+  });
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "New here? Create an account" }).click();
+  await page.getByLabel("Email", { exact: true }).fill("new@example.com");
+  await page.getByLabel(/^Password/).fill("a-good-password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("We sent a confirmation link")).toBeVisible();
+  expect(body).toMatchObject({ email: "new@example.com", password: "a-good-password" });
+  await expect(page.getByText(/sign-in link/)).toHaveCount(0);
 });
 
 test("upload a resume, then edit the profile", async ({ page }) => {
@@ -91,5 +119,6 @@ test("sign out returns to the sign-in form", async ({ page }) => {
   await page.route("**/me/profile", (route) => json(route, { profile: null, resume: null }));
   await page.goto("/profile");
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
 });

@@ -8,6 +8,9 @@ type AuthState = {
   supabase: SupabaseClient | null;
   session: Session | null;
   loading: boolean;
+  /** True after a password reset link was opened, until a new password is saved. */
+  recovery: boolean;
+  clearRecovery: () => void;
   signOut: () => Promise<void>;
 };
 
@@ -23,6 +26,7 @@ export function AuthProvider({
   const supabase = useMemo(() => (client === undefined ? getSupabase() : client), [client]);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(supabase !== null);
+  const [recovery, setRecovery] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -32,8 +36,9 @@ export function AuthProvider({
       setSession(data.session);
       setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (!active) return;
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
       setSession(s);
       setLoading(false);
     });
@@ -48,12 +53,15 @@ export function AuthProvider({
       supabase,
       session,
       loading,
+      recovery,
+      clearRecovery: () => setRecovery(false),
       signOut: async () => {
         await supabase?.auth.signOut();
         setSession(null);
+        setRecovery(false);
       },
     }),
-    [supabase, session, loading],
+    [supabase, session, loading, recovery],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
