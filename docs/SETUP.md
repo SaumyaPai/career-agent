@@ -118,6 +118,7 @@ Open **API URL/health/setup** in your browser (for example `https://career-agent
 
 - `"database": {"status": "ok"}`: the database is fine.
 - `"status": "error"` with a `hint`: follow the hint, then fix `DATABASE_URL` on Render and save.
+- `"address"` → `"problems"`: paste mistakes found in `DATABASE_URL` (quotes, brackets, spaces, symbols, wrong username or port). It shows the username, host and password *length*, never the password.
 - `"login": {"status": "missing"}`: add `SUPABASE_URL` on Render.
 - `"groq": "missing"`: add `GROQ_API_KEY` on Render (resumes are still read with basic rules without it).
 
