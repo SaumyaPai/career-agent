@@ -141,3 +141,19 @@ describe("RequireLogin (T1.6, T1.10)", () => {
     expect(await screen.findByText("secret")).toBeInTheDocument();
   });
 });
+
+describe("readLinkError (T1.11)", () => {
+  it("explains expired links and ignores normal addresses", async () => {
+    const { readLinkError } = await import("./AuthProvider");
+    expect(readLinkError("")).toBeNull();
+    expect(readLinkError("#access_token=abc")).toBeNull();
+    expect(
+      readLinkError(
+        "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid",
+      ),
+    ).toMatch(/expired or was already used/);
+    expect(readLinkError("#error=server_error&error_description=Something+broke")).toBe(
+      "Something broke",
+    );
+  });
+});

@@ -1,5 +1,6 @@
 """API endpoints for Phase 1: resume upload, profile, and job tracks."""
 
+import logging
 import uuid
 from collections.abc import Iterator
 from typing import Annotated, Any
@@ -11,6 +12,7 @@ from app import repo
 from app.ai.llm import LLMRouter
 from app.api.models import MAX_ACTIVE_TRACKS, TrackCreate, TrackUpdate
 from app.auth import User, current_user
+from app.diagnostics import database_hint
 from app.profile.anonymise import build_anonymised_summary
 from app.profile.extract import extract_profile
 from app.profile.schema import Profile
@@ -19,13 +21,19 @@ from app.tracks.custom import CustomTrackError, CustomTrackRequest, draft_custom
 from app.tracks.presets import TrackFields, load_presets
 
 router = APIRouter()
+log = logging.getLogger(__name__)
 
 
 def db(request: Request) -> Iterator[psycopg.Connection]:
     url = request.app.state.settings.database_url
     if not url:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Database is not configured.")
-    with repo.connect(url) as conn:
+    try:
+        conn = repo.connect(url)
+    except (psycopg.Error, ValueError) as exc:
+        log.warning("database connection failed: %s", type(exc).__name__)
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, database_hint(exc)) from exc
+    with conn:
         yield conn
 
 

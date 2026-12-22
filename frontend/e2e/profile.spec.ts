@@ -122,3 +122,24 @@ test("sign out returns to the sign-in form", async ({ page }) => {
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
 });
+
+test("an expired email link shows a clear note and cleans the address", async ({ page }) => {
+  await stubSupabase(page);
+  await page.goto(
+    "/profile#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",
+  );
+  await expect(page.getByText("That email link has expired or was already used")).toBeVisible();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByText("That email link has expired")).toHaveCount(0);
+});
+
+test("the server's database message is shown", async ({ page }) => {
+  await stubSupabase(page);
+  await signIn(page);
+  await page.route("**/me/profile", (route) =>
+    json(route, { detail: "The database password in DATABASE_URL is wrong." }, 503),
+  );
+  await page.goto("/profile");
+  await expect(page.getByRole("alert").filter({ hasText: "DATABASE_URL is wrong" })).toBeVisible();
+});

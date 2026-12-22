@@ -54,11 +54,35 @@ function Header() {
   );
 }
 
+function LinkErrorNote() {
+  const { linkError, clearLinkError } = useAuth();
+  if (!linkError) return null;
+  return (
+    <div
+      role="status"
+      className="mb-6 flex items-start gap-3 rounded-xl border border-line bg-band px-4 py-3"
+    >
+      <p className="flex-1">{linkError}</p>
+      <button
+        type="button"
+        onClick={clearLinkError}
+        aria-label="Dismiss"
+        className="min-h-11 min-w-11 rounded-lg font-semibold"
+      >
+        ✕
+      </button>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <Header />
-      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">{children}</main>
+      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+        <LinkErrorNote />
+        {children}
+      </main>
     </AuthProvider>
   );
 }
