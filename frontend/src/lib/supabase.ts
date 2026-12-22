@@ -17,7 +17,7 @@ export function getSupabase(): SupabaseClient | null {
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: true,
-            // "implicit" lets an email link opened in another browser (e.g. Gmail's) still work.
+            // "implicit": confirm and reset links work even when opened in another browser.
             flowType: "implicit",
           },
         })

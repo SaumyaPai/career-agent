@@ -9,3 +9,4 @@
 - Privacy: resume text and profile go only to Groq (`personal_data=True`). Gemini and any web search get only the anonymised summary or public text. Only extracted resume text is stored, never the file.
 - Every DB query in `backend/app/repo.py` filters by `user_id`: the backend's connection bypasses RLS.
 - Frontend E2E builds need `NEXT_PUBLIC_SUPABASE_URL=https://fakeproj.supabase.co` (see `docs/TESTING.md`).
+- Sign-in is email + password (Supabase), so it works inside the installed iPhone app. No email-link (magic link) sign-in: custom email templates need custom SMTP, and links open outside the app.

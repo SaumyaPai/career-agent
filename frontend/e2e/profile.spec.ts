@@ -29,22 +29,21 @@ test("sign in with email and password", async ({ page }) => {
   expect(body).toMatchObject({ email: "tester@example.com", password: "not-the-password" });
 });
 
-test("email link is still available", async ({ page }) => {
+test("create an account, then confirm by email", async ({ page }) => {
   await stubSupabase(page);
-  let otpBody: Record<string, unknown> | null = null;
-  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/otp**`, (route) => {
-    otpBody = route.request().postDataJSON();
-    return json(route, {});
+  let body: Record<string, unknown> | null = null;
+  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/signup**`, (route) => {
+    body = route.request().postDataJSON();
+    return json(route, { id: "00000000-0000-4000-8000-000000000002", email: "new@example.com" });
   });
   await page.goto("/profile");
-  await page.getByRole("button", { name: "Email me a sign-in link instead" }).click();
-  await page.getByLabel("Email", { exact: true }).fill("tester@example.com");
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  await expect(page.getByLabel("Code")).toBeHidden();
-  await page.getByText("Got a code instead?").click();
-  await expect(page.getByLabel("Code")).toBeVisible();
-  expect(otpBody).toMatchObject({ email: "tester@example.com" });
+  await page.getByRole("button", { name: "New here? Create an account" }).click();
+  await page.getByLabel("Email", { exact: true }).fill("new@example.com");
+  await page.getByLabel(/^Password/).fill("a-good-password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("We sent a confirmation link")).toBeVisible();
+  expect(body).toMatchObject({ email: "new@example.com", password: "a-good-password" });
+  await expect(page.getByText(/sign-in link/)).toHaveCount(0);
 });
 
 test("upload a resume, then edit the profile", async ({ page }) => {

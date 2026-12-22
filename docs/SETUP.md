@@ -73,7 +73,7 @@ Your resume text is only ever sent to Groq. Gemini's free tier may use what it r
 4. **Authentication** → **URL Configuration**:
    - **Site URL** = App URL
    - **Redirect URLs** → **Add URL** = `App URL/**`
-5. **Authentication** → **Sign In / Providers** → **Email**: check it is turned on, with **Confirm email** on. These are the defaults. You'll sign in with your email and a password, which works inside the installed app on iPhone too. (Email links are a backup; they open in your browser.)
+5. **Authentication** → **Sign In / Providers** → **Email**: check it is turned on, with **Confirm email** on. These are the defaults. You'll sign in with your email and a password, which works inside the installed app on iPhone too.
 6. Top bar → **Connect** → **Session pooler** → copy the URI. Replace `[YOUR-PASSWORD]` with your `DB password`. Save it as `Database URL`.
 
 ## 9. Render: add the backend values
@@ -110,4 +110,4 @@ The new database tables are created automatically by the **Apply database migrat
 - [ ] Add tracks (e.g. AI Product Manager, Growth Product Manager) with cities in your order
 - [ ] A 4th track is added as paused
 
-The free Supabase email sender allows only a few sign-in emails per hour. If one doesn't arrive, wait a bit before asking again.
+Supabase only sends emails to confirm a new account or reset a password. Its free sender allows only a few per hour, so if one doesn't arrive, wait a bit before asking again.

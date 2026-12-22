@@ -78,26 +78,7 @@ describe("SignIn with password (T1.10)", () => {
   });
 });
 
-describe("SignIn with an email link (T1.10)", () => {
-  it("sends the link and accepts a code", async () => {
-    const { auth, user } = setup();
-    await user.click(screen.getByRole("button", { name: /sign-in link instead/ }));
-    await user.type(screen.getByLabelText("Email"), "me@example.com");
-    await user.click(screen.getByRole("button", { name: "Email me a sign-in link" }));
-    expect(auth.signInWithOtp).toHaveBeenCalledWith(
-      expect.objectContaining({ email: "me@example.com" }),
-    );
-    expect(await screen.findByText(/Tap the link in that email/)).toBeInTheDocument();
-    await user.click(screen.getByText("Got a code instead?"));
-    await user.type(screen.getByLabelText("Code"), "123 456");
-    await user.click(screen.getByRole("button", { name: "Sign in with code" }));
-    expect(auth.verifyOtp).toHaveBeenCalledWith({
-      email: "me@example.com",
-      token: "123456",
-      type: "email",
-    });
-  });
-
+describe("SignIn messages (T1.10)", () => {
   it("explains when sign-in is not configured", () => {
     render(
       <AuthProvider client={null}>

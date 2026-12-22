@@ -8,12 +8,10 @@ export function fakeSupabase(session: { access_token: string } | null = null) {
     onAuthStateChange: vi
       .fn()
       .mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } }),
-    signInWithOtp: vi.fn().mockResolvedValue({ error: null }),
     signInWithPassword: vi.fn().mockResolvedValue({ data: {}, error: null }),
     signUp: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
     resetPasswordForEmail: vi.fn().mockResolvedValue({ data: {}, error: null }),
     updateUser: vi.fn().mockResolvedValue({ data: {}, error: null }),
-    verifyOtp: vi.fn().mockResolvedValue({ error: null }),
     signOut: vi.fn().mockResolvedValue({ error: null }),
   };
   return { client: { auth } as unknown as SupabaseClient, auth };
