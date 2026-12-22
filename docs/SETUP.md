@@ -111,3 +111,14 @@ The new database tables are created automatically by the **Apply database migrat
 - [ ] A 4th track is added as paused
 
 Supabase only sends emails to confirm a new account or reset a password. Its free sender allows only a few per hour, so if one doesn't arrive, wait a bit before asking again.
+
+## If something doesn't work
+
+Open **API URL/health/setup** in your browser (for example `https://career-agent-api-cs7u.onrender.com/health/setup`). It checks each setup value and says in plain words what to fix. It never shows passwords or keys.
+
+- `"database": {"status": "ok"}`: the database is fine.
+- `"status": "error"` with a `hint`: follow the hint, then fix `DATABASE_URL` on Render and save.
+- `"login": {"status": "missing"}`: add `SUPABASE_URL` on Render.
+- `"groq": "missing"`: add `GROQ_API_KEY` on Render (resumes are still read with basic rules without it).
+
+The first visit after a while can take up to a minute while the free server wakes up.

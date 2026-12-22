@@ -34,9 +34,14 @@ TRACK_WRITABLE = {
 }
 
 
-def connect(database_url: str) -> psycopg.Connection:
+def connect(database_url: str, connect_timeout: int = 15) -> psycopg.Connection:
     # prepare_threshold=None: Supabase's poolers don't support server-side prepared statements.
-    return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None)
+    return psycopg.connect(
+        database_url,
+        row_factory=dict_row,
+        prepare_threshold=None,
+        connect_timeout=connect_timeout,
+    )
 
 
 def get_profile(conn: psycopg.Connection, user_id: uuid.UUID) -> dict[str, Any] | None:

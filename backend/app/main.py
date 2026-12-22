@@ -1,13 +1,19 @@
 """FastAPI entry point. Run locally with: uvicorn app.main:app --reload"""
 
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.ai.llm import LLMRouter, build_router
 from app.api.routes import router
 from app.auth import TokenVerifier
 from app.config import Settings, get_settings
+from app.diagnostics import check_database
+
+log = logging.getLogger(__name__)
 
 
 def create_app(
@@ -22,6 +28,19 @@ def create_app(
     app.state.verifier = verifier or TokenVerifier.from_settings(settings)
     app.state.llm = llm or build_router(settings)
 
+    # Added before CORS so CORS wraps it: an unexpected error still reaches the browser
+    # as a readable 500 with CORS headers, instead of looking like "can't reach the server".
+    @app.middleware("http")
+    async def unexpected_errors(request: Request, call_next):
+        try:
+            return await call_next(request)
+        except Exception:
+            log.exception("unhandled error on %s %s", request.method, request.url.path)
+            return JSONResponse(
+                {"detail": "The server had a problem. Please try again in a minute."},
+                status_code=500,
+            )
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
@@ -35,6 +54,22 @@ def create_app(
     def health() -> dict[str, str]:
         """Liveness check used by the frontend status card and the wake-up ping."""
         return {"status": "ok", "version": __version__, "env": settings.app_env}
+
+    @app.get("/health/setup")
+    def health_setup() -> dict[str, object]:
+        """Checks the setup values on Render, in plain language. Shows no secrets."""
+        groq = bool(settings.groq_api_key)
+        return {
+            "database": check_database(settings.database_url),
+            "login": {"status": "ok"}
+            if app.state.verifier is not None
+            else {"status": "missing", "hint": "Add SUPABASE_URL on Render."},
+            "ai": {
+                "groq": "ok" if groq else "missing",
+                "gemini": "ok" if settings.gemini_api_key else "missing",
+                "resume_reading": "ai" if groq else "basic rules (add GROQ_API_KEY)",
+            },
+        }
 
     app.include_router(router)
     return app
