@@ -143,3 +143,21 @@ test("the server's database message is shown", async ({ page }) => {
   await page.goto("/profile");
   await expect(page.getByRole("alert").filter({ hasText: "DATABASE_URL is wrong" })).toBeVisible();
 });
+
+test("set a password while signed in", async ({ page }) => {
+  await stubSupabase(page);
+  await signIn(page);
+  let body: Record<string, unknown> | null = null;
+  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/user**`, (route) => {
+    if (route.request().method() === "PUT") body = route.request().postDataJSON();
+    return json(route, { id: "00000000-0000-4000-8000-000000000001", email: "tester@example.com" });
+  });
+  await page.route("**/me/profile", (route) => json(route, { profile: null, resume: null }));
+  await page.goto("/profile");
+  await expect(page.getByText("tester@example.com")).toBeVisible();
+  await page.getByRole("button", { name: "Set or change password" }).click();
+  await page.getByLabel(/New password/).fill("a-new-password");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByText(/Password saved/)).toBeVisible();
+  expect(body).toMatchObject({ password: "a-new-password" });
+});
