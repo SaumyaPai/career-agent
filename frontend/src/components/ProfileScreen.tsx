@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { Profile, ProfileResponse, ResumeInfo, UploadResponse } from "@/lib/types";
+import { AccountCard } from "./AccountCard";
 import { RequireLogin } from "./AppShell";
 import { btnPrimary, btnSecondary, Card, Chips, ErrorNote, input, label, splitList } from "./ui";
 
@@ -420,5 +421,14 @@ export function ProfileEditor({
 }
 
 export function ProfileRoute() {
-  return <RequireLogin>{(token) => <ProfileScreen token={token} />}</RequireLogin>;
+  return (
+    <RequireLogin>
+      {(token) => (
+        <div className="space-y-6">
+          <ProfileScreen token={token} />
+          <AccountCard />
+        </div>
+      )}
+    </RequireLogin>
+  );
 }

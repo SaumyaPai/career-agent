@@ -114,10 +114,13 @@ Supabase only sends emails to confirm a new account or reset a password. Its fre
 
 ## If something doesn't work
 
+**The home-screen app won't sign you in, but Safari does:** your account was probably made with an email link and has no password. In Safari, open **Profile** → **Account** → **Set or change password**. Then sign in in the app with that password. (Or use **Forgot password?** in the app.)
+
 Open **API URL/health/setup** in your browser (for example `https://career-agent-api-cs7u.onrender.com/health/setup`). It checks each setup value and says in plain words what to fix. It never shows passwords or keys.
 
 - `"database": {"status": "ok"}`: the database is fine.
 - `"status": "error"` with a `hint`: follow the hint, then fix `DATABASE_URL` on Render and save.
+- `"address"` → `"problems"`: paste mistakes found in `DATABASE_URL` (quotes, brackets, spaces, symbols, wrong username or port). It shows the username, host and password *length*, never the password.
 - `"login": {"status": "missing"}`: add `SUPABASE_URL` on Render.
 - `"groq": "missing"`: add `GROQ_API_KEY` on Render (resumes are still read with basic rules without it).
 

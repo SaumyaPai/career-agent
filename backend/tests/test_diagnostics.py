@@ -99,3 +99,63 @@ def test_unexpected_errors_reach_the_browser() -> None:
     assert r.status_code == 500
     assert r.headers["access-control-allow-origin"] == ORIGIN
     assert "kaboom" not in r.text
+
+
+@pytest.mark.parametrize(
+    ("url", "fragment"),
+    [
+        (
+            "postgresql://postgres.ref:[Abc123]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres",
+            "square brackets",
+        ),
+        (
+            "postgresql://postgres.ref:[YOUR-PASSWORD]@aws-0-ap-south-1.pooler.supabase.com:5432/postgres",
+            "[YOUR-PASSWORD]",
+        ),
+        (
+            '"postgresql://postgres.ref:Abc123@aws-0-ap-south-1.pooler.supabase.com:5432/postgres"',
+            "quotes",
+        ),
+        (
+            " postgresql://postgres.ref:Abc123@aws-0-ap-south-1.pooler.supabase.com:5432/postgres\n",
+            "spaces or a line break",
+        ),
+        (
+            "postgresql://postgres:Abc123@aws-0-ap-south-1.pooler.supabase.com:5432/postgres",
+            "postgres.<project ref>",
+        ),
+        (
+            "postgresql://postgres.ref:Abc%23123@aws-0-ap-south-1.pooler.supabase.com:5432/postgres",
+            "symbols",
+        ),
+        (
+            "postgresql://postgres.ref:Abc123@aws-0-ap-south-1.pooler.supabase.com:6543/postgres",
+            "Transaction pooler",
+        ),
+        ("postgresql://postgres:Abc123@db.ref.supabase.co:5432/postgres", "Direct connection"),
+    ],
+)
+def test_describe_url_spots_paste_mistakes(url: str, fragment: str) -> None:
+    from app.diagnostics import describe_url
+
+    shape = describe_url(url)
+    assert any(fragment in p for p in shape["problems"]), shape
+    assert "Abc123" not in str(shape) and "Abc#123" not in str(shape)
+
+
+def test_describe_url_clean() -> None:
+    from app.diagnostics import describe_url
+
+    shape = describe_url(
+        "postgresql://postgres.ref:Abc123xyz@aws-0-ap-south-1.pooler.supabase.com:5432/postgres"
+    )
+    assert shape["problems"] == ["No paste mistakes found."]
+    assert shape["user"] == "postgres.ref"
+    assert shape["password_length"] == 9
+    assert "Abc123xyz" not in str(shape)
+
+
+def test_setup_page_includes_address_shape_on_error() -> None:
+    body = client(UNREACHABLE).get("/health/setup").json()
+    assert body["database"]["address"]["host"] == "127.0.0.1"
+    assert "s3cret-pass" not in str(body)
