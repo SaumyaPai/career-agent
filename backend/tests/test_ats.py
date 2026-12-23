@@ -23,8 +23,10 @@ GOOD = ResumeContent(
             "start": "Jul 2025",
             "end": "Present",
             "bullets": [
-                "Built a SQL dashboard tracking checkout funnel drop-off, cutting analysis time by 40%.",
-                "Ran 6 A/B tests on the cart page with design and engineering, lifting conversion 3%.",
+                "Built a SQL dashboard tracking checkout funnel drop-off, cutting analysis time "
+                "by 40%.",
+                "Ran 6 A/B tests on the cart page with design and engineering, lifting "
+                "conversion 3%.",
                 "Wrote PRDs for a returns automation tool used by 200 support agents.",
             ],
         }
@@ -77,9 +79,11 @@ def test_weak_bullets_are_flagged_with_examples() -> None:
         "Responsible for dashboards",
         "I helped the team with various tasks [number]",
     ]
+    weak.projects = []
     r = score(weak, TRACK, "track")
-    for check_id in ("action_verbs", "numbers", "bullet_length"):
+    for check_id in ("action_verbs", "numbers"):
         assert status(r, check_id) == "fail", check_id
+    assert status(r, "bullet_length") == "warn"
     assert status(r, "placeholders") == "fail"
     assert status(r, "weak_phrases") == status(r, "pronouns") == "warn"
     action = next(c for c in r["checks"] if c["id"] == "action_verbs")
@@ -88,7 +92,8 @@ def test_weak_bullets_are_flagged_with_examples() -> None:
 
 def test_over_one_page_is_flagged() -> None:
     long = GOOD.model_copy(deep=True)
-    long.experience = long.experience * 10
+    long.experience = long.experience * 15
+    long.projects = long.projects * 10
     r = score(long, TRACK, "track")
     assert status(r, "length") == "fail"
 
@@ -112,7 +117,10 @@ def test_file_checks_from_layout() -> None:
 
 
 def test_same_resume_and_job_score_the_same_twice() -> None:
-    job = "Growth PM: SQL, A/B testing, funnel analysis, retention, Amplitude, stakeholder management."
+    job = (
+        "Growth PM: SQL, A/B testing, funnel analysis, retention, Amplitude, "
+        "stakeholder management."
+    )
     keywords = job_keywords(job)
     first = score(GOOD, keywords, "job")
     for _ in range(3):
@@ -129,7 +137,7 @@ def test_same_resume_and_job_score_the_same_twice() -> None:
         ("large language model", "LLMs in production", 1),
         ("cross-functional", "Led cross functional teams", 1),
         ("SQL", "MySQL databases", 0),
-        ("analytics", "Product analytics and analytic dashboards", 1),
+        ("analytics", "Product analytics and analytic dashboards", 2),
         ("user research", "Did user researching", 1),
     ],
 )

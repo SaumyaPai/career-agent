@@ -87,7 +87,9 @@ def heuristic_profile(parsed: ParsedResume) -> Profile:
     skills: list[str] = []
     for line in parsed.sections.get("skills", []):
         line = line.split(":", 1)[1] if ":" in line else line
-        skills += [s.strip(" .") for s in re.split(r"[,|;/]", line) if 0 < len(s.strip()) <= 40]
+        skills += [
+            s.strip(" .") for s in re.split(r"[,|;]|\s/\s", line) if 0 < len(s.strip()) <= 40
+        ]
     experience = []
     for line in parsed.sections.get("experience", []):
         if line.startswith("- "):

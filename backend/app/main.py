@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app import __version__
 from app.ai.llm import LLMRouter, build_router
 from app.api.routes import router
+from app.api.studio import router as studio_router
 from app.auth import TokenVerifier
 from app.config import Settings, get_settings
 from app.diagnostics import check_database
@@ -47,6 +48,7 @@ def create_app(
         allow_origin_regex=settings.allowed_origin_regex,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Content-Disposition"],
         allow_credentials=True,
     )
 
@@ -72,6 +74,7 @@ def create_app(
         }
 
     app.include_router(router)
+    app.include_router(studio_router)
     return app
 
 

@@ -244,7 +244,11 @@ def section_checks(c: ResumeContent) -> list[Check]:
 
 
 def format_checks(c: ResumeContent) -> list[Check]:
-    words = len(c.plain_text().split()) + len(c.contact.model_dump_json().split())
+    ct = c.contact
+    contact_text = " ".join(
+        filter(None, [ct.full_name, ct.email, ct.phone, ct.location, *ct.links])
+    )
+    words = len(c.plain_text().split()) + len(contact_text.split())
     length = "pass" if words <= 600 else "warn" if words <= 750 else "fail"
     no_dates = [f"{x.title} · {x.company}" for x in c.experience if not (x.start or x.end)]
     checks = [

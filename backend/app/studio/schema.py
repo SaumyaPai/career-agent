@@ -68,7 +68,7 @@ def contact_from_text(raw_text: str, full_name: str | None) -> Contact:
     email = EMAIL_RE.search(head) or EMAIL_RE.search(raw_text)
     phone = PHONE_RE.search(head)
     links = []
-    for m in URL_RE.finditer(head):
+    for m in URL_RE.finditer(EMAIL_RE.sub(" ", head)):
         link = m.group(0).rstrip(".,;|)")
         if "@" not in link and link not in links:
             links.append(link)

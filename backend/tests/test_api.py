@@ -4,7 +4,6 @@ import time
 import uuid
 
 import jwt
-import psycopg
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
@@ -40,18 +39,6 @@ def make_client(database_url: str | None, llm: LLMRouter | None = None) -> TestC
     )
     verifier = TokenVerifier(issuer=ISSUER, key_for_token=lambda _t: KEY.public_key())
     return TestClient(create_app(settings, verifier=verifier, llm=llm or LLMRouter([])))
-
-
-@pytest.fixture
-def users(migrated_db: str) -> tuple[uuid.UUID, uuid.UUID]:
-    a, b = uuid.uuid4(), uuid.uuid4()
-    with psycopg.connect(migrated_db, autocommit=True) as conn:
-        conn.execute(
-            "insert into auth.users (id, email) "
-            "values (%s, 'a@example.com'), (%s, 'b@example.com')",
-            (a, b),
-        )
-    return a, b
 
 
 @pytest.fixture
