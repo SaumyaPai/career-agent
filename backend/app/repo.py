@@ -90,10 +90,10 @@ def add_resume(
     return conn.execute(
         """
         insert into public.resumes (user_id, version, source_filename, source_type, raw_text,
-            sections)
+            sections, layout)
         values (%s, coalesce((select max(version) from public.resumes where user_id = %s), 0) + 1,
-            %s, %s, %s, %s)
-        returning version, source_filename, source_type, created_at
+            %s, %s, %s, %s, %s)
+        returning version, source_filename, source_type, layout, created_at
         """,
         (
             user_id,
@@ -102,13 +102,14 @@ def add_resume(
             parsed.source_type,
             parsed.raw_text,
             Jsonb(parsed.sections),
+            Jsonb(parsed.layout),
         ),
     ).fetchone()
 
 
 def latest_resume(conn: psycopg.Connection, user_id: uuid.UUID) -> dict[str, Any] | None:
     return conn.execute(
-        "select version, source_filename, source_type, created_at from public.resumes "
+        "select version, source_filename, source_type, layout, created_at from public.resumes "
         "where user_id = %s order by version desc limit 1",
         (user_id,),
     ).fetchone()
@@ -167,3 +168,93 @@ def delete_track(conn: psycopg.Connection, user_id: uuid.UUID, track_id: uuid.UU
         "delete from public.tracks where id = %s and user_id = %s", (track_id, user_id)
     )
     return cur.rowcount == 1
+
+
+def latest_resume_text(conn: psycopg.Connection, user_id: uuid.UUID) -> str | None:
+    row = conn.execute(
+        "select raw_text from public.resumes where user_id = %s order by version desc limit 1",
+        (user_id,),
+    ).fetchone()
+    return row["raw_text"] if row else None
+
+
+# ---- resume versions (Phase 2) -------------------------------------------------------
+
+VERSION_SUMMARY = "id, name, parent_id, track_id, job_title, company, created_at, updated_at"
+VERSION_FULL = VERSION_SUMMARY + ", job_description, content"
+VERSION_WRITABLE = {"name", "parent_id", "track_id", "job_title", "company", "job_description"}
+
+
+def list_versions(conn: psycopg.Connection, user_id: uuid.UUID) -> list[dict[str, Any]]:
+    return conn.execute(
+        f"select {VERSION_SUMMARY} from public.resume_versions where user_id = %s "
+        "order by updated_at desc",
+        (user_id,),
+    ).fetchall()
+
+
+def count_versions(conn: psycopg.Connection, user_id: uuid.UUID) -> int:
+    row = conn.execute(
+        "select count(*) as n from public.resume_versions where user_id = %s", (user_id,)
+    ).fetchone()
+    return int(row["n"])
+
+
+def get_version(
+    conn: psycopg.Connection, user_id: uuid.UUID, version_id: uuid.UUID
+) -> dict[str, Any] | None:
+    return conn.execute(
+        f"select {VERSION_FULL} from public.resume_versions where id = %s and user_id = %s",
+        (version_id, user_id),
+    ).fetchone()
+
+
+def create_version(
+    conn: psycopg.Connection, user_id: uuid.UUID, values: dict[str, Any], content: dict
+) -> dict[str, Any]:
+    cols = [c for c in values if c in VERSION_WRITABLE]
+    placeholders = ", ".join(["%s"] * (len(cols) + 2))
+    return conn.execute(
+        f"insert into public.resume_versions (user_id, content, {', '.join(cols)}) "
+        f"values ({placeholders}) returning {VERSION_FULL}",
+        (user_id, Jsonb(content), *[values[c] for c in cols]),
+    ).fetchone()
+
+
+def update_version(
+    conn: psycopg.Connection,
+    user_id: uuid.UUID,
+    version_id: uuid.UUID,
+    values: dict[str, Any],
+    content: dict | None,
+) -> dict[str, Any] | None:
+    cols = [c for c in values if c in VERSION_WRITABLE]
+    sets = [f"{c} = %s" for c in cols]
+    params: list[Any] = [values[c] for c in cols]
+    if content is not None:
+        sets.append("content = %s")
+        params.append(Jsonb(content))
+    if not sets:
+        return get_version(conn, user_id, version_id)
+    return conn.execute(
+        f"update public.resume_versions set {', '.join(sets)} "
+        f"where id = %s and user_id = %s returning {VERSION_FULL}",
+        (*params, version_id, user_id),
+    ).fetchone()
+
+
+def delete_version(conn: psycopg.Connection, user_id: uuid.UUID, version_id: uuid.UUID) -> bool:
+    cur = conn.execute(
+        "delete from public.resume_versions where id = %s and user_id = %s",
+        (version_id, user_id),
+    )
+    return cur.rowcount == 1
+
+
+def get_track(
+    conn: psycopg.Connection, user_id: uuid.UUID, track_id: uuid.UUID
+) -> dict[str, Any] | None:
+    return conn.execute(
+        f"select {TRACK_COLUMNS} from public.tracks where id = %s and user_id = %s",
+        (track_id, user_id),
+    ).fetchone()

@@ -10,3 +10,4 @@
 - Every DB query in `backend/app/repo.py` filters by `user_id`: the backend's connection bypasses RLS.
 - Frontend E2E builds need `NEXT_PUBLIC_SUPABASE_URL=https://fakeproj.supabase.co` (see `docs/TESTING.md`).
 - Sign-in is email + password (Supabase), so it works inside the installed iPhone app. No email-link (magic link) sign-in: custom email templates need custom SMTP, and links open outside the app.
+- Resume studio (`backend/app/studio/`): the ATS score is fixed rules only (no AI), so it is repeatable. AI rewrites must pass `invented_facts()`: no number, tool or name that isn't in the original bullet. Exports stay one column with no tables or images.

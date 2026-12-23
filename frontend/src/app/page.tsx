@@ -12,7 +12,7 @@ const PHASES = [
   { n: 6, name: "Post studio", note: "LinkedIn post ideas and drafts" },
   { n: 7, name: "Coach and prep", note: "Chat coach, portfolio review, interview prep" },
 ];
-const CURRENT = 1;
+const CURRENT = 2;
 
 export default function Home() {
   return (

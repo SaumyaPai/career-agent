@@ -75,7 +75,9 @@ export function BackendStatus({ baseUrl = apiBaseUrl() }: { baseUrl?: string }) 
           {state.kind === "waking" && (
             <>
               <p className="text-lg font-semibold">Waking up the server</p>
-              <p className="text-muted">The free server sleeps when idle. This can take up to a minute.</p>
+              <p className="text-muted">
+                The free server sleeps when idle. This can take up to a minute.
+              </p>
             </>
           )}
           {state.kind === "online" && (

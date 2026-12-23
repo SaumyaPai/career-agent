@@ -112,6 +112,23 @@ The new database tables are created automatically by the **Apply database migrat
 
 Supabase only sends emails to confirm a new account or reset a password. Its free sender allows only a few per hour, so if one doesn't arrive, wait a bit before asking again.
 
+# Phase 2: Resume studio
+
+Nothing new to set up: no new keys or settings. Merging the Phase 2 PR adds the new table on its own (via **Apply database migrations**), and Render and Vercel redeploy by themselves. AI suggestions use the `GROQ_API_KEY` you already added.
+
+Your resume text goes only to Groq for suggestions, never to Gemini or any search tool.
+
+## Phase 2 sign-off checklist
+
+- [ ] CI is green on the PR, and **Apply database migrations** is green after merge
+- [ ] Open the app → **Resume** → **Create version** (from your uploaded resume). Your contact details, roles and skills are filled in
+- [ ] Fix anything wrong, then tap **Save**
+- [ ] **Check score**: you see a score out of 100, sub-scores, and checks with fixes
+- [ ] Paste a real job description and tap **Check again**: the keywords now come from that job
+- [ ] On a role, tap **✨ Suggest better wording**: suggestions keep your facts; use one, keep another
+- [ ] **+ New version** → a copy for one job → **+ Add a project** with the form → **Save**: "Changes from …" shows only that project
+- [ ] **Download PDF** and **Download Word**: on iPhone, choose **Save to Files**; both open and read correctly
+
 ## If something doesn't work
 
 **The home-screen app won't sign you in, but Safari does:** your account was probably made with an email link and has no password. In Safari, open **Profile** → **Account** → **Set or change password**. Then sign in in the app with that password. (Or use **Forgot password?** in the app.)
@@ -122,6 +139,6 @@ Open **API URL/health/setup** in your browser (for example `https://career-agent
 - `"status": "error"` with a `hint`: follow the hint, then fix `DATABASE_URL` on Render and save.
 - `"address"` → `"problems"`: paste mistakes found in `DATABASE_URL` (quotes, brackets, spaces, symbols, wrong username or port). It shows the username, host and password *length*, never the password.
 - `"login": {"status": "missing"}`: add `SUPABASE_URL` on Render.
-- `"groq": "missing"`: add `GROQ_API_KEY` on Render (resumes are still read with basic rules without it).
+- `"groq": "missing"`: add `GROQ_API_KEY` on Render (resumes are still read with basic rules without it, but **✨ Suggest better wording** won't work).
 
 The first visit after a while can take up to a minute while the free server wakes up.

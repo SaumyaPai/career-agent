@@ -40,3 +40,15 @@ def migrated_db(empty_db: str) -> str:
 
     apply_all(empty_db)
     return empty_db
+
+
+@pytest.fixture
+def users(migrated_db: str) -> tuple[uuid.UUID, uuid.UUID]:
+    a, b = uuid.uuid4(), uuid.uuid4()
+    with psycopg.connect(migrated_db, autocommit=True) as conn:
+        conn.execute(
+            "insert into auth.users (id, email) "
+            "values (%s, 'a@example.com'), (%s, 'b@example.com')",
+            (a, b),
+        )
+    return a, b
