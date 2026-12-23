@@ -6,7 +6,7 @@ from tests.fixtures import sample_resume as s
 
 def test_plain_pdf_is_single_column_one_page() -> None:
     layout = parse_resume(s.as_pdf()).layout
-    assert layout == {"pages": 1, "two_column": False, "tables": 0, "images": 0}
+    assert layout == {"pages": 1, "two_column": False, "tables": 0, "images": 0, "links": []}
 
 
 def test_right_aligned_dates_are_not_two_columns() -> None:
@@ -31,6 +31,7 @@ def test_docx_layout() -> None:
         "two_column": False,
         "tables": 0,
         "images": 0,
+        "links": [],
     }
     layout = parse_resume(s.as_docx_with_table_and_columns()).layout
     assert layout["two_column"] is True

@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { MAX_IMAGES, type OcrProgress, readScreenshots } from "@/lib/ocr";
 import type { Check, ScoreResult } from "@/lib/studio";
-import { btnPrimary, Card, ErrorNote, input, label } from "../ui";
+import { btnPrimary, btnSecondary, Card, ErrorNote, input, label } from "../ui";
 
 const ICON = { pass: "✓", warn: "!", fail: "✕" } as const;
 const TONE = {
@@ -68,6 +69,94 @@ function CheckList({ checks }: { checks: Check[] }) {
   );
 }
 
+/** "📷 Add screenshots": reads a job description from photos on the phone itself. */
+export function ScreenshotReader({
+  onText,
+  read = readScreenshots,
+}: {
+  onText: (text: string) => void;
+  read?: typeof readScreenshots;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [progress, setProgress] = useState<OcrProgress | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onFiles(list: FileList | null) {
+    const files = Array.from(list ?? []).filter((f) => f.type.startsWith("image/") || !f.type);
+    if (fileRef.current) fileRef.current.value = "";
+    if (files.length === 0) return;
+    setError(null);
+    setNote(
+      files.length > MAX_IMAGES ? `Only the first ${MAX_IMAGES} screenshots are read.` : null,
+    );
+    setProgress({
+      image: 1,
+      of: Math.min(files.length, MAX_IMAGES),
+      percent: 0,
+      stage: "Starting",
+    });
+    try {
+      const text = await read(files, setProgress);
+      if (text.trim().length < 40) {
+        setError(
+          "Couldn't find much text. Try a sharper screenshot, zoomed in on the job description.",
+        );
+      } else {
+        onText(text);
+        setNote("Text added below. Check it and remove anything that isn't the job.");
+      }
+    } catch {
+      setError(
+        "Couldn't read the screenshots. Check your connection (the first time) and try again.",
+      );
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  return (
+    <div className="mt-2">
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        data-testid="jd-screenshots"
+        onChange={(e) => onFiles(e.target.files)}
+      />
+      <button
+        type="button"
+        className={btnSecondary}
+        disabled={progress !== null}
+        onClick={() => fileRef.current?.click()}
+      >
+        📷 Add screenshots of the job
+      </button>
+      <p className="mt-1 text-sm text-muted">
+        For LinkedIn jobs you can&apos;t copy. Up to {MAX_IMAGES} screenshots, read on your phone
+        (they aren&apos;t uploaded). The first time downloads the reader (about 7 MB).
+      </p>
+      {progress && (
+        <p role="status" className="mt-2 text-sm font-semibold">
+          {progress.stage}
+          {progress.of > 1 ? ` screenshot ${progress.image} of ${progress.of}` : ""}…{" "}
+          {progress.percent}%
+        </p>
+      )}
+      {note && !progress && (
+        <p role="status" className="mt-2 text-sm">
+          {note}
+        </p>
+      )}
+      <ErrorNote>{error}</ErrorNote>
+    </div>
+  );
+}
+
 export function ScorePanel({
   result,
   jobDescription,
@@ -75,7 +164,9 @@ export function ScorePanel({
   onAddSkill,
   busy,
   error,
+  readImages,
 }: {
+  readImages?: typeof readScreenshots;
   result: ScoreResult | null;
   jobDescription: string;
   onScore: (jd: string) => void;
@@ -106,6 +197,10 @@ export function ScorePanel({
           onChange={(e) => setJd(e.target.value)}
           placeholder="Without one, your job track's keywords are used."
           className={input}
+        />
+        <ScreenshotReader
+          read={readImages}
+          onText={(text) => setJd((cur) => (cur.trim() ? `${cur.trim()}\n\n${text}` : text))}
         />
         <button type="submit" className={`${btnPrimary} mt-3`} disabled={busy}>
           {busy ? "Checking…" : result ? "Check again" : "Check score"}

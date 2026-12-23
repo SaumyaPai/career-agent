@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The on-device text reader: large files that rarely change.
+        source: "/ocr/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
+      },
+      {
         source: "/sw.js",
         headers: [
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },

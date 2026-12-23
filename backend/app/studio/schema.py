@@ -62,7 +62,9 @@ class ResumeContent(BaseModel):
         return "\n".join(p for p in parts if p)
 
 
-def contact_from_text(raw_text: str, full_name: str | None) -> Contact:
+def contact_from_text(
+    raw_text: str, full_name: str | None, file_links: list[str] | None = None
+) -> Contact:
     """Contact details from the uploaded resume's text (kept in our database only)."""
     head = "\n".join(raw_text.split("\n")[:8])
     email = EMAIL_RE.search(head) or EMAIL_RE.search(raw_text)
@@ -72,6 +74,10 @@ def contact_from_text(raw_text: str, full_name: str | None) -> Contact:
         link = m.group(0).rstrip(".,;|)")
         if "@" not in link and link not in links:
             links.append(link)
+    for link in file_links or []:
+        if link.lower() not in {x.lower() for x in links}:
+            links.append(link)
+    links.sort(key=lambda x: "linkedin.com" not in x.lower())
     return Contact(
         full_name=full_name,
         email=email.group(0) if email else None,
@@ -80,9 +86,11 @@ def contact_from_text(raw_text: str, full_name: str | None) -> Contact:
     )
 
 
-def content_from_profile(profile: dict, raw_text: str | None) -> ResumeContent:
+def content_from_profile(
+    profile: dict, raw_text: str | None, file_links: list[str] | None = None
+) -> ResumeContent:
     return ResumeContent(
-        contact=contact_from_text(raw_text or "", profile.get("full_name")),
+        contact=contact_from_text(raw_text or "", profile.get("full_name"), file_links),
         summary=profile.get("headline"),
         experience=profile.get("experience") or [],
         projects=profile.get("projects") or [],

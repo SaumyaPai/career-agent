@@ -1,8 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { OcrProgress } from "@/lib/ocr";
 import type { ScoreResult } from "@/lib/studio";
-import { ScorePanel } from "./ScorePanel";
+import { ScorePanel, ScreenshotReader } from "./ScorePanel";
 
 const RESULT: ScoreResult = {
   score: 72,
@@ -92,5 +93,50 @@ describe("ScorePanel", () => {
     );
     expect(screen.getByText(/Add a job track or paste a job description/)).toBeInTheDocument();
     expect(screen.queryByText("Your uploaded file")).not.toBeInTheDocument();
+  });
+});
+
+describe("ScreenshotReader (T2.9: job description from screenshots)", () => {
+  const png = (name: string) => new File(["x"], name, { type: "image/png" });
+
+  it("reads screenshots on the device and adds the text to the job box", async () => {
+    const user = userEvent.setup();
+    const read = vi.fn(async (_files: File[], onProgress?: (p: OcrProgress) => void) => {
+      onProgress?.({ image: 1, of: 2, percent: 50, stage: "Reading" });
+      return "Product Manager. Need SQL, A/B testing and Jira. 0-2 years.";
+    });
+    render(
+      <ScorePanel
+        result={null}
+        jobDescription=""
+        onScore={vi.fn()}
+        onAddSkill={vi.fn()}
+        busy={false}
+        error={null}
+        readImages={read}
+      />,
+    );
+    await user.upload(screen.getByTestId("jd-screenshots"), [png("a.png"), png("b.png")]);
+    expect(read.mock.calls[0][0]).toHaveLength(2);
+    expect(await screen.findByText(/Text added below/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Job description/)).toHaveValue(
+      "Product Manager. Need SQL, A/B testing and Jira. 0-2 years.",
+    );
+  });
+
+  it("says so when there's too little text, and on failure", async () => {
+    const user = userEvent.setup();
+    const onText = vi.fn();
+    const { unmount } = render(
+      <ScreenshotReader onText={onText} read={vi.fn().mockResolvedValue("Apply")} />,
+    );
+    await user.upload(screen.getByTestId("jd-screenshots"), png("a.png"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't find much text");
+    expect(onText).not.toHaveBeenCalled();
+    unmount();
+
+    render(<ScreenshotReader onText={onText} read={vi.fn().mockRejectedValue(new Error("x"))} />);
+    await user.upload(screen.getByTestId("jd-screenshots"), png("a.png"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read the screenshots");
   });
 });

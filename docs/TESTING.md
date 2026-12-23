@@ -47,4 +47,6 @@ Run the frontend E2E tests locally with the same fake Supabase values as CI:
 | T2.6 | PDF export is one column, has selectable text, and fits the sample on one page | `backend/tests/test_export.py` |
 | T2.7 | Copy a version, add a project with the guided form, and the changes show only that project | `backend/tests/test_diff.py`, `backend/tests/test_studio_api.py`, `frontend/e2e/resume.spec.ts` |
 | T2.8 | Resume versions are private to each user (database rules and API) | `backend/tests/test_rls.py`, `backend/tests/test_studio_api.py` |
+| T2.9 | A job description can be read from screenshots on the phone (no upload): the text lands in the job box for review | `frontend/src/lib/ocr.test.ts`, `frontend/src/components/studio/ScorePanel.test.tsx`, `frontend/e2e/resume.spec.ts` |
+| T2.10 | Links behind clickable text (e.g. the word "LinkedIn") are read from PDF and Word; education and projects are found even when the AI misses them or leaves a field blank | `backend/tests/test_resume_fixes.py` |
 

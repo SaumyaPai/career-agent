@@ -97,7 +97,8 @@ def create_version(user: UserDep, conn: DbDep, body: VersionCreate) -> dict[str,
         profile = repo.get_profile(conn, user.id)
         if profile is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Upload your resume first.")
-        content = content_from_profile(profile, repo.latest_resume_text(conn, user.id))
+        raw_text, links = repo.latest_resume_source(conn, user.id)
+        content = content_from_profile(profile, raw_text, links)
     elif body.source == "copy":
         if body.copy_from is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Choose a version to copy.")
