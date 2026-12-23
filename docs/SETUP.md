@@ -114,6 +114,8 @@ Supabase only sends emails to confirm a new account or reset a password. Its fre
 
 ## If something doesn't work
 
+**The home-screen app won't sign you in, but Safari does:** your account was probably made with an email link and has no password. In Safari, open **Profile** → **Account** → **Set or change password**. Then sign in in the app with that password. (Or use **Forgot password?** in the app.)
+
 Open **API URL/health/setup** in your browser (for example `https://career-agent-api-cs7u.onrender.com/health/setup`). It checks each setup value and says in plain words what to fix. It never shows passwords or keys.
 
 - `"database": {"status": "ok"}`: the database is fine.

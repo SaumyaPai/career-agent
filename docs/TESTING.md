@@ -29,6 +29,7 @@ A phase is done when every test below passes in CI and the manual checks are sig
 | T1.9 | At most 3 active tracks (API 409 and database trigger); a paused 4th is allowed; city list max 5 | `backend/tests/test_api.py`, `backend/tests/test_rls.py`, `frontend/src/components/TracksScreen.test.tsx` |
 | T1.10 | Phone and desktop: create account, sign in with email and password, forgot password, resume upload, profile edit, add track, city order, 3-track limit, sign out, no sideways scroll | `frontend/e2e/profile.spec.ts`, `frontend/e2e/tracks.spec.ts`, unit tests in `frontend/src/**/*.test.tsx` |
 | T1.11 | Setup problems are explained: a wrong `DATABASE_URL` gives a plain hint (never the password), errors reach the browser with CORS headers, `/health/setup` checks database, login and AI keys; expired email links show a clear note | `backend/tests/test_diagnostics.py`, `frontend/src/components/SignIn.test.tsx`, `frontend/e2e/profile.spec.ts` |
+| T1.12 | Signed in (e.g. in Safari), you can set or change your password, so the installed app can sign in | `frontend/src/components/AccountCard.test.tsx`, `frontend/e2e/profile.spec.ts` |
 | Manual | Account confirmation email arrives; password sign-in works in the installed app; real resume upload on the deployed app | `docs/SETUP.md` Phase 1 checklist |
 
 Run the frontend E2E tests locally with the same fake Supabase values as CI:
