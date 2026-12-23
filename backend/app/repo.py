@@ -90,10 +90,10 @@ def add_resume(
     return conn.execute(
         """
         insert into public.resumes (user_id, version, source_filename, source_type, raw_text,
-            sections)
+            sections, layout)
         values (%s, coalesce((select max(version) from public.resumes where user_id = %s), 0) + 1,
-            %s, %s, %s, %s)
-        returning version, source_filename, source_type, created_at
+            %s, %s, %s, %s, %s)
+        returning version, source_filename, source_type, layout, created_at
         """,
         (
             user_id,
@@ -102,13 +102,14 @@ def add_resume(
             parsed.source_type,
             parsed.raw_text,
             Jsonb(parsed.sections),
+            Jsonb(parsed.layout),
         ),
     ).fetchone()
 
 
 def latest_resume(conn: psycopg.Connection, user_id: uuid.UUID) -> dict[str, Any] | None:
     return conn.execute(
-        "select version, source_filename, source_type, created_at from public.resumes "
+        "select version, source_filename, source_type, layout, created_at from public.resumes "
         "where user_id = %s order by version desc limit 1",
         (user_id,),
     ).fetchone()
@@ -167,3 +168,11 @@ def delete_track(conn: psycopg.Connection, user_id: uuid.UUID, track_id: uuid.UU
         "delete from public.tracks where id = %s and user_id = %s", (track_id, user_id)
     )
     return cur.rowcount == 1
+
+
+def latest_resume_text(conn: psycopg.Connection, user_id: uuid.UUID) -> str | None:
+    row = conn.execute(
+        "select raw_text from public.resumes where user_id = %s order by version desc limit 1",
+        (user_id,),
+    ).fetchone()
+    return row["raw_text"] if row else None

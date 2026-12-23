@@ -1,4 +1,4 @@
-"""T1.6 (DB part): row-level security lets a signed-in user see only their own rows."""
+"""T1.6 / T2.8 (DB part): row-level security lets a signed-in user see only their own rows."""
 
 import json
 import uuid
@@ -29,6 +29,9 @@ def _seed(url: str) -> None:
                 " raw_text) values (%s, 1, 'cv.pdf', 'pdf', 'text')",
                 (uid,),
             )
+            conn.execute(
+                "insert into public.resume_versions (user_id, name) values (%s, 'Main')", (uid,)
+            )
 
 
 def _as(conn: psycopg.Connection, role: str, sub: uuid.UUID | None) -> None:
@@ -37,7 +40,7 @@ def _as(conn: psycopg.Connection, role: str, sub: uuid.UUID | None) -> None:
     conn.execute("select set_config('request.jwt.claims', %s, false)", (claims,))
 
 
-@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes"])
+@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions"])
 def test_user_sees_only_own_rows(migrated_db: str, table: str) -> None:
     _seed(migrated_db)
     with psycopg.connect(migrated_db) as conn:
@@ -46,7 +49,7 @@ def test_user_sees_only_own_rows(migrated_db: str, table: str) -> None:
     assert rows == [(ALICE,)]
 
 
-@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes"])
+@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions"])
 def test_anonymous_sees_nothing(migrated_db: str, table: str) -> None:
     _seed(migrated_db)
     with psycopg.connect(migrated_db) as conn:

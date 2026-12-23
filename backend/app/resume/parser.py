@@ -20,6 +20,8 @@ class ParsedResume:
     raw_text: str
     # Canonical section name -> lines in that section. "header" holds lines before any heading.
     sections: dict[str, list[str]] = field(default_factory=dict)
+    # How the original file is laid out (ATS checks): pages, two_column, tables, images.
+    layout: dict = field(default_factory=dict)
 
     def bullets(self, section: str) -> list[str]:
         return [ln[2:] for ln in self.sections.get(section, []) if ln.startswith("- ")]
@@ -89,18 +91,53 @@ def detect_type(data: bytes) -> str:
     raise ResumeError("Please upload your resume as a PDF or a Word (.docx) file.")
 
 
-def _pdf_text(data: bytes) -> str:
+def _column_starts(words: list[dict], width: float) -> tuple[int, int]:
+    """(lines with text starting mid-page, all lines). Mid-page starts mean a second column;
+    right-aligned dates start further right and are not counted."""
+    lines: dict[int, list[dict]] = {}
+    for w in words:
+        lines.setdefault(round(w["top"] / 3), []).append(w)
+    mid = total = 0
+    for line in lines.values():
+        line.sort(key=lambda w: w["x0"])
+        total += 1
+        gap = 0.04 * width
+        starts = [line[0]["x0"]] + [
+            b["x0"] for a, b in zip(line, line[1:], strict=False) if b["x0"] - a["x1"] > gap
+        ]
+        if any(0.33 * width <= x <= 0.62 * width for x in starts):
+            mid += 1
+    return mid, total
+
+
+def _pdf_read(data: bytes) -> tuple[str, dict]:
     import pdfplumber
 
     try:
         with pdfplumber.open(io.BytesIO(data)) as pdf:
-            pages = [page.extract_text(x_tolerance=1.5) or "" for page in pdf.pages]
+            texts, mid, total, tables, images = [], 0, 0, 0, 0
+            for page in pdf.pages:
+                texts.append(page.extract_text(x_tolerance=1.5) or "")
+                m, t = _column_starts(page.extract_words(x_tolerance=1.5), float(page.width))
+                mid, total = mid + m, total + t
+                tables += sum(
+                    1
+                    for tb in page.find_tables()
+                    if len(tb.rows) >= 2 and len(tb.rows[0].cells) >= 2
+                )
+                images += len(page.images)
+            layout = {
+                "pages": len(pdf.pages),
+                "two_column": total >= 8 and mid / total >= 0.25,
+                "tables": tables,
+                "images": images,
+            }
     except Exception as exc:  # pdfminer raises many types for broken files
         raise ResumeError("This PDF could not be read. Try exporting it again.") from exc
-    return "\n".join(pages)
+    return "\n".join(texts), layout
 
 
-def _docx_text(data: bytes) -> str:
+def _docx_read(data: bytes) -> tuple[str, dict]:
     import docx
 
     try:
@@ -117,7 +154,15 @@ def _docx_text(data: bytes) -> str:
     for table in document.tables:
         for row in table.rows:
             lines.append("  ".join(cell.text for cell in row.cells))
-    return "\n".join(lines)
+    xml = document.element.xml
+    columns = [int(n) for n in re.findall(r'<w:cols [^>]*w:num="(\d+)"', xml)]
+    layout = {
+        "pages": None,  # Word decides page breaks when it opens the file
+        "two_column": any(n > 1 for n in columns),
+        "tables": sum(1 for t in document.tables if len(t.rows) >= 2 and len(t.columns) >= 2),
+        "images": xml.count("<pic:pic"),
+    }
+    return "\n".join(lines), layout
 
 
 def normalise(text: str) -> str:
@@ -165,7 +210,7 @@ def parse_resume(data: bytes) -> ParsedResume:
     if len(data) > MAX_UPLOAD_BYTES:
         raise ResumeError("The file is larger than 5 MB. Please upload a smaller file.")
     source_type = detect_type(data)
-    raw = _pdf_text(data) if source_type == "pdf" else _docx_text(data)
+    raw, layout = _pdf_read(data) if source_type == "pdf" else _docx_read(data)
     text = normalise(raw)
     if len(re.sub(r"\s", "", text)) < MIN_TEXT_CHARS:
         if source_type == "pdf":
@@ -174,4 +219,6 @@ def parse_resume(data: bytes) -> ParsedResume:
                 "Please upload a PDF exported from Word or Google Docs."
             )
         raise ResumeError("This file has too little text to be a resume.")
-    return ParsedResume(source_type=source_type, raw_text=text, sections=split_sections(text))
+    return ParsedResume(
+        source_type=source_type, raw_text=text, sections=split_sections(text), layout=layout
+    )

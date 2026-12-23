@@ -112,3 +112,101 @@ def as_png() -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", (10, 10), "white").save(buf, format="PNG")
     return buf.getvalue()
+
+
+def _lines() -> list[str]:
+    return [
+        ln.replace("- ", "• ", 1) if ln.startswith("- ") else ln for ln in as_text().split("\n")
+    ]
+
+
+def as_pdf_right_dates() -> bytes:
+    """Single column with dates pushed to the right edge, as many templates do."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    y = A4[1] - 50
+    for line in _lines():
+        c.setFont("Helvetica", 9.5)
+        for date in ("Jul 2025 - Present", "Jan 2025 - Jun 2025", "2021 - 2025", "Nov 2025"):
+            if line.endswith(date):
+                c.drawString(40, y, line[: -len(date)].strip())
+                c.drawRightString(A4[0] - 40, y, date)
+                break
+        else:
+            c.drawString(40, y, line)
+        y -= 15
+    c.save()
+    return buf.getvalue()
+
+
+def as_two_column_pdf() -> bytes:
+    """Skills and education in a left column, experience in a right column."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    lines = _lines()
+    split = lines.index("PROFESSIONAL EXPERIENCE")
+    left = lines[:split] + [ln for ln in lines if ln.startswith(("Product:", "Technical:"))]
+    right = [ln for ln in lines[split:] if not ln.startswith(("Product:", "Technical:"))]
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    for x, col, start in ((40, left, 50), (A4[0] * 0.45, right, 57)):
+        y = A4[1] - start
+        for line in col:
+            c.setFont("Helvetica", 8)
+            c.drawString(x, y, line[:60])
+            y -= 14
+    c.save()
+    return buf.getvalue()
+
+
+def as_pdf_with_table() -> bytes:
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Table, TableStyle
+
+    styles = getSampleStyleSheet()
+    story = [Paragraph(ln, styles["Normal"]) for ln in _lines()]
+    table = Table([["Skill", "Level"], ["SQL", "Advanced"], ["Python", "Intermediate"]])
+    table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, "black")]))
+    story.append(table)
+    buf = io.BytesIO()
+    SimpleDocTemplate(buf, pagesize=A4).build(story)
+    return buf.getvalue()
+
+
+def as_two_page_pdf() -> bytes:
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    for _page in range(2):
+        y = A4[1] - 50
+        for line in _lines():
+            c.setFont("Helvetica", 9.5)
+            c.drawString(40, y, line)
+            y -= 15
+        c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
+def as_docx_with_table_and_columns() -> bytes:
+    import docx
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    document = docx.Document(io.BytesIO(as_docx()))
+    table = document.add_table(rows=2, cols=2)
+    table.cell(0, 0).text, table.cell(0, 1).text = "Skill", "Level"
+    table.cell(1, 0).text, table.cell(1, 1).text = "SQL", "Advanced"
+    cols = OxmlElement("w:cols")
+    cols.set(qn("w:num"), "2")
+    document.sections[0]._sectPr.append(cols)
+    buf = io.BytesIO()
+    document.save(buf)
+    return buf.getvalue()
