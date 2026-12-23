@@ -15,13 +15,25 @@ def test_docx_reads_back_with_the_same_sections_and_bullets() -> None:
     assert {"summary", "experience", "projects", "education", "skills"} <= set(parsed.sections)
     assert parsed.bullets("experience") == _bullets(GOOD)
     assert parsed.bullets("projects") == GOOD.projects[0].bullets
-    assert parsed.layout == {"pages": None, "two_column": False, "tables": 0, "images": 0}
+    assert parsed.layout == {
+        "pages": None,
+        "two_column": False,
+        "tables": 0,
+        "images": 0,
+        "links": [],
+    }
 
 
 def test_pdf_is_single_column_selectable_and_one_page() -> None:
     data = to_pdf(GOOD)
     parsed = parse_resume(data)
-    assert parsed.layout == {"pages": 1, "two_column": False, "tables": 0, "images": 0}
+    assert parsed.layout == {
+        "pages": 1,
+        "two_column": False,
+        "tables": 0,
+        "images": 0,
+        "links": ["linkedin.com/in/asha-rao-example"],
+    }
     assert parsed.bullets("experience") == _bullets(GOOD)
     assert GOOD.contact.email in parsed.raw_text
 

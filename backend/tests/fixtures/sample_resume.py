@@ -210,3 +210,55 @@ def as_docx_with_table_and_columns() -> bytes:
     buf = io.BytesIO()
     document.save(buf)
     return buf.getvalue()
+
+
+def as_pdf_with_link_text() -> bytes:
+    """Contact line shows only the words "LinkedIn" and "Portfolio"; the addresses are links."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    y = A4[1] - 50
+    lines = as_text().split("\n")
+    lines[1] = f"{EMAIL} | {PHONE} | LinkedIn | Portfolio"
+    for i, line in enumerate(lines):
+        c.setFont("Helvetica", 9.5)
+        c.drawString(40, y, line.replace("- ", "• ", 1) if line.startswith("- ") else line)
+        if i == 1:
+            x = 40 + c.stringWidth(f"{EMAIL} | {PHONE} | ", "Helvetica", 9.5)
+            c.linkURL("https://www.linkedin.com/in/asha-rao-example/", (x, y - 2, x + 40, y + 9))
+            c.linkURL("mailto:" + EMAIL, (40, y - 2, 120, y + 9))
+            c.linkURL("https://asha.example.com", (x + 50, y - 2, x + 95, y + 9))
+        y -= 15
+    c.save()
+    return buf.getvalue()
+
+
+def as_docx_with_link_text() -> bytes:
+    import docx
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    document = docx.Document()
+    document.add_paragraph(NAME)
+    para = document.add_paragraph(f"{EMAIL} | {PHONE} | ")
+    rid = document.part.relate_to(
+        "https://www.linkedin.com/in/asha-rao-example", RT.HYPERLINK, is_external=True
+    )
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), rid)
+    run = OxmlElement("w:r")
+    text = OxmlElement("w:t")
+    text.text = "LinkedIn"
+    run.append(text)
+    link.append(run)
+    para._p.append(link)
+    for heading, body in SECTIONS:
+        document.add_heading(heading.title(), level=2)
+        for line in body:
+            document.add_paragraph(line[2:] if line.startswith("- ") else line)
+    buf = io.BytesIO()
+    document.save(buf)
+    return buf.getvalue()

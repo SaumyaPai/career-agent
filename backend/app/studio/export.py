@@ -104,6 +104,18 @@ def to_docx(content: ResumeContent) -> bytes:
     return buf.getvalue()
 
 
+def _linked(contact_line: str) -> str:
+    """The contact line with web links clickable (the address stays visible for ATS)."""
+    parts = []
+    for part in contact_line.split(" | "):
+        if re.match(r"^(https?://)?[\w-]+(\.[\w-]+)+(/\S*)?$", part) and "@" not in part:
+            href = part if part.startswith("http") else f"https://{part}"
+            parts.append(f'<a href="{escape(href, {chr(34): "&quot;"})}">{escape(part)}</a>')
+        else:
+            parts.append(escape(part))
+    return " | ".join(parts)
+
+
 def _pdf(content: ResumeContent, size: float) -> tuple[bytes, int]:
     from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
@@ -130,6 +142,8 @@ def _pdf(content: ResumeContent, size: float) -> tuple[bytes, int]:
     for kind, text in _lines(content):
         if kind == "bullet":
             story.append(Paragraph(escape(text), styles["bullet"], bulletText="•"))
+        elif kind == "contact":
+            story.append(Paragraph(_linked(text), styles[kind]))
         else:
             story.append(Paragraph(escape(text), styles[kind]))
         if kind == "contact":

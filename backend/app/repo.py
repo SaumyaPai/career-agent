@@ -170,12 +170,18 @@ def delete_track(conn: psycopg.Connection, user_id: uuid.UUID, track_id: uuid.UU
     return cur.rowcount == 1
 
 
-def latest_resume_text(conn: psycopg.Connection, user_id: uuid.UUID) -> str | None:
+def latest_resume_source(
+    conn: psycopg.Connection, user_id: uuid.UUID
+) -> tuple[str | None, list[str]]:
+    """Text and link addresses of the latest upload."""
     row = conn.execute(
-        "select raw_text from public.resumes where user_id = %s order by version desc limit 1",
+        "select raw_text, layout from public.resumes where user_id = %s "
+        "order by version desc limit 1",
         (user_id,),
     ).fetchone()
-    return row["raw_text"] if row else None
+    if row is None:
+        return None, []
+    return row["raw_text"], list((row["layout"] or {}).get("links") or [])
 
 
 # ---- resume versions (Phase 2) -------------------------------------------------------

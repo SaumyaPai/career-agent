@@ -37,6 +37,15 @@ SECTION_ALIASES: dict[str, str] = {
     "education": "education",
     "academic background": "education",
     "academics": "education",
+    "academic qualifications": "education",
+    "educational qualifications": "education",
+    "educational qualification": "education",
+    "educational background": "education",
+    "education details": "education",
+    "qualifications": "education",
+    "education and certifications": "education",
+    "education and training": "education",
+    "education and credentials": "education",
     "experience": "experience",
     "professional experience": "experience",
     "work experience": "experience",
@@ -45,6 +54,8 @@ SECTION_ALIASES: dict[str, str] = {
     "internships": "experience",
     "work history": "experience",
     "projects": "projects",
+    "project experience": "projects",
+    "side projects": "projects",
     "personal projects": "projects",
     "academic projects": "projects",
     "key projects": "projects",
@@ -110,13 +121,28 @@ def _column_starts(words: list[dict], width: float) -> tuple[int, int]:
     return mid, total
 
 
+def clean_links(uris: list[str]) -> list[str]:
+    """Web links behind clickable text (e.g. "LinkedIn"), without repeats or email links."""
+    out: list[str] = []
+    for uri in uris:
+        uri = (uri or "").strip()
+        if not re.match(r"https?://", uri, re.I):
+            continue
+        short = re.sub(r"^https?://(www\.)?", "", uri, flags=re.I).rstrip("/")
+        if short and short.lower() not in {o.lower() for o in out}:
+            out.append(short[:200])
+    return out[:10]
+
+
 def _pdf_read(data: bytes) -> tuple[str, dict]:
     import pdfplumber
 
     try:
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             texts, mid, total, tables, images = [], 0, 0, 0, 0
+            uris: list[str] = []
             for page in pdf.pages:
+                uris += [h.get("uri") or "" for h in page.hyperlinks]
                 texts.append(page.extract_text(x_tolerance=1.5) or "")
                 m, t = _column_starts(page.extract_words(x_tolerance=1.5), float(page.width))
                 mid, total = mid + m, total + t
@@ -131,6 +157,7 @@ def _pdf_read(data: bytes) -> tuple[str, dict]:
                 "two_column": total >= 8 and mid / total >= 0.25,
                 "tables": tables,
                 "images": images,
+                "links": clean_links(uris),
             }
     except Exception as exc:  # pdfminer raises many types for broken files
         raise ResumeError("This PDF could not be read. Try exporting it again.") from exc
@@ -161,6 +188,9 @@ def _docx_read(data: bytes) -> tuple[str, dict]:
         "two_column": any(n > 1 for n in columns),
         "tables": sum(1 for t in document.tables if len(t.rows) >= 2 and len(t.columns) >= 2),
         "images": xml.count("<pic:pic"),
+        "links": clean_links(
+            [r.target_ref for r in document.part.rels.values() if r.reltype.endswith("/hyperlink")]
+        ),
     }
     return "\n".join(lines), layout
 

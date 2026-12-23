@@ -13,7 +13,36 @@ def _clean_list(values: list[str]) -> list[str]:
     return out
 
 
-class ExperienceItem(BaseModel):
+def _blank(v: object) -> object:
+    """AI replies often use null for a missing name; keep the item instead of failing."""
+    return "" if v is None else v
+
+
+def _text_or_none(v: object) -> object:
+    return str(v) if isinstance(v, int | float) and not isinstance(v, bool) else v
+
+
+def _list(v: object) -> object:
+    if v is None:
+        return []
+    if isinstance(v, str):
+        return [v]
+    return v
+
+
+class _Item(BaseModel):
+    @field_validator("*", mode="before")
+    @classmethod
+    def tolerate(cls, v: object, info) -> object:
+        name = info.field_name
+        if name in ("title", "company", "name", "degree", "institution"):
+            return _blank(v)
+        if name in ("bullets", "tech"):
+            return [b for b in _list(v) if isinstance(b, str)]
+        return _text_or_none(v)
+
+
+class ExperienceItem(_Item):
     title: str
     company: str
     location: str | None = None
@@ -22,14 +51,14 @@ class ExperienceItem(BaseModel):
     bullets: list[str] = Field(default_factory=list)
 
 
-class ProjectItem(BaseModel):
+class ProjectItem(_Item):
     name: str
     tech: list[str] = Field(default_factory=list)
     date: str | None = None
     bullets: list[str] = Field(default_factory=list)
 
 
-class EducationItem(BaseModel):
+class EducationItem(_Item):
     degree: str
     institution: str
     field: str | None = None

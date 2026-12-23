@@ -169,3 +169,32 @@ test("check the score with a job description and download a PDF", async ({ page 
   expect((await download).suggestedFilename()).toBe("Test Person - Main resume.pdf");
   expect(versions[0].content.skills).toEqual(["SQL", "Jira"]); // saved before export
 });
+
+test("read a job description from a screenshot, on the device", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  // Make a screenshot of a made-up job post, like one taken on LinkedIn.
+  const shotPage = await browser.newPage({ viewport: { width: 600, height: 400 } });
+  await shotPage.setContent(
+    `<body style="font:20px/1.5 Arial;padding:24px">
+      <h2>Associate Product Manager</h2>
+      <p>Own the onboarding funnel. Run A/B testing with design and engineering.</p>
+      <ul><li>Strong SQL and stakeholder management</li><li>Experience with Jira</li></ul>
+    </body>`,
+  );
+  const png = await shotPage.screenshot();
+  await shotPage.close();
+
+  await stubSupabase(page);
+  await signIn(page);
+  await mockStudio(page);
+  await page.goto("/resume");
+  await page.getByRole("button", { name: "Create version" }).click();
+  await page
+    .getByTestId("jd-screenshots")
+    .setInputFiles({ name: "job.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByText(/Text added below/)).toBeVisible({ timeout: 60_000 });
+  const jd = page.getByLabel(/Job description/);
+  await expect(jd).toHaveValue(/Associate Product Manager/);
+  await expect(jd).toHaveValue(/A\/B testing/);
+  await expect(jd).toHaveValue(/Jira/);
+});

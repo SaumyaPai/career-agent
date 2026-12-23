@@ -129,6 +129,8 @@ Your resume text goes only to Groq for suggestions, never to Gemini or any searc
 - [ ] **+ New version** → a copy for one job → **+ Add a project** with the form → **Save**: "Changes from …" shows only that project
 - [ ] **Download PDF** and **Download Word**: on iPhone, choose **Save to Files**; both open and read correctly
 
+**Job descriptions from LinkedIn:** tap **📷 Add screenshots of the job** under the job box and pick up to 5 screenshots. They're read on your phone, not uploaded. Other ways: press and hold text in a screenshot in Photos (Live Text) to copy it, or open the job in Safari with **Share → Copy link**, where the text can be copied.
+
 ## If something doesn't work
 
 **The home-screen app won't sign you in, but Safari does:** your account was probably made with an email link and has no password. In Safari, open **Profile** → **Account** → **Set or change password**. Then sign in in the app with that password. (Or use **Forgot password?** in the app.)
