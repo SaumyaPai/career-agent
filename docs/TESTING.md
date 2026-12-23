@@ -34,3 +34,17 @@ A phase is done when every test below passes in CI and the manual checks are sig
 
 Run the frontend E2E tests locally with the same fake Supabase values as CI:
 `NEXT_PUBLIC_SUPABASE_URL=https://fakeproj.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=x npm run build && npm run test:e2e`
+
+## Phase 2: Resume studio
+
+| ID | Test | Where |
+| --- | --- | --- |
+| T2.1 | ATS checks pass and fail on fixtures: missing contact, weak or unquantified bullets, placeholders, over one page; uploaded-file checks for two columns, tables, images and pages | `backend/tests/test_ats.py`, `backend/tests/test_layout.py` |
+| T2.2 | The same resume and job get the same score every time | `backend/tests/test_ats.py`, `backend/tests/test_studio_api.py` |
+| T2.3 | Keyword matching ignores case and plurals ("A/B test" matches "A/B testing", "LLM" matches "large language models") and counts correctly | `backend/tests/test_ats.py` |
+| T2.4 | AI rewrites never add a number, company or tool that isn't in the original; only Groq is asked; you accept or keep each suggestion | `backend/tests/test_rewrite.py`, `frontend/src/components/studio/Editor.test.tsx` |
+| T2.5 | Word export reads back with the same sections and bullets | `backend/tests/test_export.py`, `backend/tests/test_studio_api.py` |
+| T2.6 | PDF export is one column, has selectable text, and fits the sample on one page | `backend/tests/test_export.py` |
+| T2.7 | Copy a version, add a project with the guided form, and the changes show only that project | `backend/tests/test_diff.py`, `backend/tests/test_studio_api.py`, `frontend/e2e/resume.spec.ts` |
+| T2.8 | Resume versions are private to each user (database rules and API) | `backend/tests/test_rls.py`, `backend/tests/test_studio_api.py` |
+

@@ -9,6 +9,7 @@ const NAV = [
   { href: "/", name: "Home" },
   { href: "/profile", name: "Profile" },
   { href: "/tracks", name: "Job tracks" },
+  { href: "/resume", name: "Resume" },
 ];
 
 function Header() {
