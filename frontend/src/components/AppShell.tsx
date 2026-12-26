@@ -10,6 +10,8 @@ const NAV = [
   { href: "/profile", name: "Profile" },
   { href: "/tracks", name: "Job tracks" },
   { href: "/resume", name: "Resume" },
+  { href: "/jobs", name: "Jobs" },
+  { href: "/tracker", name: "Tracker" },
 ];
 
 function Header() {
@@ -33,7 +35,7 @@ function Header() {
           </button>
         )}
         <nav aria-label="Main" className="w-full sm:order-none sm:w-auto">
-          <ul className="flex gap-1">
+          <ul className="-mx-1 flex flex-wrap gap-1">
             {NAV.map((n) => {
               const current = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
               return (
@@ -41,7 +43,7 @@ function Header() {
                   <Link
                     href={n.href}
                     aria-current={current ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-3 font-semibold ${current ? "bg-white/20" : "hover:bg-white/10"}`}
+                    className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 font-semibold ${current ? "bg-white/20" : "hover:bg-white/10"}`}
                   >
                     {n.name}
                   </Link>

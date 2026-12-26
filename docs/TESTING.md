@@ -50,3 +50,20 @@ Run the frontend E2E tests locally with the same fake Supabase values as CI:
 | T2.9 | A job description can be read from screenshots on the phone (no upload): the text lands in the job box for review | `frontend/src/lib/ocr.test.ts`, `frontend/src/components/studio/ScorePanel.test.tsx`, `frontend/e2e/resume.spec.ts` |
 | T2.10 | Links behind clickable text (e.g. the word "LinkedIn") are read from PDF and Word; education and projects are found even when the AI misses them or leaves a field blank | `backend/tests/test_resume_fixes.py` |
 
+## Phase 3: Jobs and tracker
+
+| ID | Test | Where |
+| --- | --- | --- |
+| T3.1 | Each source (Adzuna, JSearch, Greenhouse, Lever, Ashby) turns its recorded reply into jobs with title, company, place, link and date | `backend/tests/test_jobs.py` (fixtures in `backend/tests/fixtures/jobs/`) |
+| T3.2 | Clean-up: Bengaluru/BLR → Bangalore, Gurugram → Delhi NCR, remote only when open to India, "3+ years" / "2-4 years" read, levels (intern, entry, II, senior, head) read | `backend/tests/test_jobs.py` |
+| T3.3 | The same job from two sources is listed once, with both sources and the fuller description | `backend/tests/test_jobs.py`, `backend/tests/test_jobs_api.py` |
+| T3.4 | Each track searches only its own titles and cities; turned-off tracks aren't searched | `backend/tests/test_jobs.py` |
+| T3.5 | Jobs list is best fit first, then your city order; filters (track, city, remote, posted, fit, company, SaaS) work | `backend/tests/test_jobs_api.py`, `frontend/src/components/JobsScreen.test.tsx`, `frontend/e2e/jobs.spec.ts` |
+| T3.6 | A software engineer job scores much higher on the SDE track than on the AI PM track | `backend/tests/test_jobs.py` |
+| T3.7 | An entry-level job beats an 8-years job; roles far above your experience can't score above 45 | `backend/tests/test_jobs.py`, `backend/tests/test_jobs_api.py` |
+| T3.8 | LinkedIn links open a search with the track's title, each city, past week, entry level, plus remote | `backend/tests/test_jobs.py` |
+| T3.9 | A source that times out, is rate-limited or rejects the key is noted in the refresh summary; the others' jobs are still saved; no key appears in the notes | `backend/tests/test_jobs.py`, `backend/tests/test_jobs_api.py` |
+| T3.10 | Save a job to the tracker, change status, add notes and a follow-up date; it's still there after reload; other users can't see or change it | `backend/tests/test_jobs_api.py`, `backend/tests/test_rls.py`, `frontend/src/components/TrackerScreen.test.tsx`, `frontend/e2e/jobs.spec.ts` |
+| T3.11 | Add a job yourself (pasted or from screenshots): it gets a fit check against your tracks and can be saved | `backend/tests/test_jobs_api.py`, `frontend/src/components/JobsScreen.test.tsx` |
+| T3.12 | Tailor resume makes a copy of your main resume with the job filled in, and links it to the tracker item | `backend/tests/test_jobs_api.py`, `frontend/src/components/JobsScreen.test.tsx` |
+
