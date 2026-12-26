@@ -1,0 +1,15 @@
+{
+ "count": 3,
+ "results": [
+  {"id": "4401", "title": "<strong>Associate Product Manager</strong> - AI", "company": {"display_name": "Northwind Labs Pvt Ltd"},
+   "location": {"display_name": "Bengaluru, Karnataka", "area": ["India", "Karnataka", "Bengaluru"]},
+   "description": "Own LLM features end to end. 0-2 years of product experience. SQL, A/B testing and PRDs. B2B SaaS a plus.",
+   "redirect_url": "https://www.adzuna.in/land/ad/4401", "created": "2026-12-24T09:30:00Z",
+   "salary_min": 1200000, "salary_max": 1800000, "salary_is_predicted": "0", "contract_time": "full_time"},
+  {"id": "4402", "title": "Senior Product Manager", "company": {"display_name": "Contoso Software"},
+   "location": {"display_name": "Mumbai, Maharashtra"}, "description": "8+ years of product management experience leading platform teams.",
+   "redirect_url": "https://www.adzuna.in/land/ad/4402", "created": "2026-12-20T09:30:00Z",
+   "salary_min": 4000000, "salary_max": 4000000, "salary_is_predicted": "1", "contract_time": "full_time"},
+  {"id": "", "title": "Broken row without an id", "company": {}, "location": {}}
+ ]
+}

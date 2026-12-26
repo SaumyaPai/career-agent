@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
 
+    # Job sources (Phase 3). Adzuna: free key from developer.adzuna.com.
+    adzuna_app_id: str | None = None
+    adzuna_app_key: str | None = None
+    # JSearch on RapidAPI (optional, free plan ~200 calls a month).
+    jsearch_api_key: str | None = None
+
     @field_validator("allowed_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:

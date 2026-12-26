@@ -1,4 +1,4 @@
-"""T1.6 / T2.8 (DB part): row-level security lets a signed-in user see only their own rows."""
+"""T1.6 / T2.8 / T3 (DB part): row-level security lets a signed-in user see only their own rows."""
 
 import json
 import uuid
@@ -9,6 +9,7 @@ import pytest
 pytestmark = pytest.mark.db
 
 ALICE, BOB = uuid.uuid4(), uuid.uuid4()
+PHASE3 = ["job_matches", "applications", "watchlist", "job_runs", "job_settings"]
 
 
 def _seed(url: str) -> None:
@@ -32,6 +33,29 @@ def _seed(url: str) -> None:
             conn.execute(
                 "insert into public.resume_versions (user_id, name) values (%s, 'Main')", (uid,)
             )
+            job = conn.execute(
+                "insert into public.jobs (fingerprint, title, company) values (%s, 'PM', 'Acme')"
+                " returning id",
+                (f"fp-{uid}",),
+            ).fetchone()[0]
+            track = conn.execute(
+                "select id from public.tracks where user_id = %s", (uid,)
+            ).fetchone()[0]
+            conn.execute(
+                "insert into public.job_matches (user_id, job_id, track_id, rule_score)"
+                " values (%s, %s, %s, 50)",
+                (uid, job, track),
+            )
+            conn.execute(
+                "insert into public.applications (user_id, job_id) values (%s, %s)", (uid, job)
+            )
+            conn.execute(
+                "insert into public.watchlist (user_id, company, ats, slug)"
+                " values (%s, 'Acme', 'lever', 'acme')",
+                (uid,),
+            )
+            conn.execute("insert into public.job_runs (user_id) values (%s)", (uid,))
+            conn.execute("insert into public.job_settings (user_id) values (%s)", (uid,))
 
 
 def _as(conn: psycopg.Connection, role: str, sub: uuid.UUID | None) -> None:
@@ -40,7 +64,7 @@ def _as(conn: psycopg.Connection, role: str, sub: uuid.UUID | None) -> None:
     conn.execute("select set_config('request.jwt.claims', %s, false)", (claims,))
 
 
-@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions"])
+@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions", *PHASE3])
 def test_user_sees_only_own_rows(migrated_db: str, table: str) -> None:
     _seed(migrated_db)
     with psycopg.connect(migrated_db) as conn:
@@ -49,7 +73,7 @@ def test_user_sees_only_own_rows(migrated_db: str, table: str) -> None:
     assert rows == [(ALICE,)]
 
 
-@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions"])
+@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions", *PHASE3])
 def test_anonymous_sees_nothing(migrated_db: str, table: str) -> None:
     _seed(migrated_db)
     with psycopg.connect(migrated_db) as conn:
@@ -101,3 +125,17 @@ def test_fourth_active_track_is_rejected_by_database(migrated_db: str) -> None:
             " values (%s, 'paused', '{x}', '{x}', false)",
             (ALICE,),
         )
+
+
+def test_jobs_are_shared_read_only(migrated_db: str) -> None:
+    _seed(migrated_db)
+    with psycopg.connect(migrated_db) as conn:
+        _as(conn, "authenticated", ALICE)
+        assert conn.execute("select count(*) from public.jobs").fetchone() == (2,)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute(
+                "insert into public.jobs (fingerprint, title, company) values ('x', 'x', 'x')"
+            )
+    with psycopg.connect(migrated_db) as conn:
+        _as(conn, "anon", None)
+        assert conn.execute("select count(*) from public.jobs").fetchone() == (0,)

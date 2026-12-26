@@ -1,0 +1,88 @@
+{
+ "jobs": [
+  {
+   "id": "58b2c634-febb-40fa-9ccf-bfd67aabfd63",
+   "title": "Senior Executive Assistant",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "United States",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-12-14T16:15:23.019+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": {
+    "postalAddress": {
+     "addressCountry": "United States"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/atlan/58b2c634-febb-40fa-9ccf-bfd67aabfd63",
+   "applyUrl": "https://jobs.ashbyhq.com/atlan/58b2c634-febb-40fa-9ccf-bfd67aabfd63/application",
+   "descriptionPlain": "WHO WE ARE\n\nAtlan is building the context layer for enterprise AI. Enterprises are pouring money into AI and most of it dies in production because the AI does not understand the business context around the data. That is the problem Atlan solves.\n\nGartner has named context the defining issue in enterprise AI, and calls context graphs the essential infrastructure for AI agents, naming Atlan one of three vendors already building it. We are also the only vendor named a Leader across all four major Gartner and Forrester evaluations for data catalogs, data governance and metadata management, the foundation the context layer runs on.\n\nCome build the infrastructure that AI runs on.\n\nSenior Executive Assistant to Varun Banka. Our Co-Founder and Co-CEO, leads several of the company's core functions and works with a leadership team spread across time zones.\n\n\n\n\nWHAT YOU'LL OWN\n\n - Protect Varun's time. You run his calendar across time zones and make the scheduling calls yourself.\n\n - Run his inbox and LinkedIn. You decide what matters, draft replies and, once you know his voice, respond on his behalf.\n\n - Brief him ahead of every meeting. You give him the context he needs, from leadership syncs to external calls and interviews.\n\n - Own his commitments. You track his decisions and follow-ups and chase each one until it closes.\n\n - Handle travel and personal logistics. Trips, expenses, last-minute changes and personal appointments are yours.\n\n - Decide what reaches Varun. You handle routi",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "c6bb032c-6ac8-4b59-915c-d59b6f3a86f8",
+   "title": "AI Native Builder/Architect",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "India",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-10-26T09:57:21.274+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": {
+    "postalAddress": {
+     "addressCountry": "India"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/atlan/c6bb032c-6ac8-4b59-915c-d59b6f3a86f8",
+   "applyUrl": "https://jobs.ashbyhq.com/atlan/c6bb032c-6ac8-4b59-915c-d59b6f3a86f8/application",
+   "descriptionPlain": "WHO WE ARE\n\nAtlan is building the context layer for enterprise AI. Enterprises are pouring money into AI and most of it dies in production because the AI does not understand the business context around the data. That is the problem Atlan solves.\n\nGartner has named context the defining issue in enterprise AI, and calls context graphs the essential infrastructure for AI agents, naming Atlan one of three vendors already building it. We are also the only vendor named a Leader across all four major Gartner and Forrester evaluations for data catalogs, data governance and metadata management, the foundation the context layer runs on.\n\nCome build the infrastructure that AI runs on.\n\n\nWHO WE ARE\n\nGartner calls context the defining issue in enterprise AI, and context graphs the essential infrastructure for AI agents. It names Atlan as one of three vendors already building one. We're also the only vendor named a Leader in all four major Gartner and Forrester evaluations for data catalogs, data governance and metadata management, the layer our context graph is built on.\n\nCome build the infrastructure AI runs on.\n\n\n\nTHE TEAM\n\nYou'll join the team building Atlan's context layer, the platforms that make it possible and the vertical agents that run on it. The platform is what any agent needs before an enterprise will trust it: a registry of which agents and skills exist, traces and evals on every run, and governance over cost and access.\n\nVertical agents each do one specific job, for custome",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "20fe5046-b287-40f6-990f-842ad75526e5",
+   "title": "Staff Software Engineer - Infrastructure",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "India",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-10-23T14:44:45.243+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": {
+    "postalAddress": {
+     "addressCountry": "India"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/atlan/20fe5046-b287-40f6-990f-842ad75526e5",
+   "applyUrl": "https://jobs.ashbyhq.com/atlan/20fe5046-b287-40f6-990f-842ad75526e5/application",
+   "descriptionPlain": "WHO WE ARE\n\nAtlan is building the context layer for enterprise AI. Enterprises are pouring money into AI and most of it dies in production because the AI does not understand the business context around the data. That is the problem Atlan solves.\n\nGartner has named context the defining issue in enterprise AI, and calls context graphs the essential infrastructure for AI agents, naming Atlan one of three vendors already building it. We are also the only vendor named a Leader across all four major Gartner and Forrester evaluations for data catalogs, data governance and metadata management, the foundation the context layer runs on.\n\nCome build the infrastructure that AI runs on.\n\n\nTHE OPPORTUNITY\n\nAI applications are moving from prototypes to production, and the infrastructure underneath them is becoming increasingly complex.\n\nWe build and run the infrastructure behind our AI products: the cloud and Kubernetes platform they run on, the pipelines that ship code to production, and the observability that tells us when something breaks. We're also building AI agents that can operate that infrastructure themselves\n\nWe\u2019re looking for a Staff Software Engineer who can work across these areas, build systems from the ground up, and think ahead about how they will behave at scale.\n\nA key part of this role is building AI agents for infrastructure and engineering workflows. We\u2019re looking for someone who has actually built and shipped agents or agentic systems that perform real work, not just ",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  }
+ ]
+}

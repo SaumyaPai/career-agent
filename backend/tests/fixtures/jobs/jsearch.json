@@ -1,0 +1,17 @@
+{
+ "status": "OK",
+ "request_id": "test",
+ "data": [
+  {"job_id": "js-1", "employer_name": "Northwind Labs", "job_title": "Associate Product Manager - AI",
+   "job_city": "Bangalore", "job_state": "KA", "job_country": "IN", "job_is_remote": false,
+   "job_description": "Own LLM features end to end. You will work with engineering and design. Requires 0-2 years of experience in product roles. Strong SQL, A/B testing, PRDs and user research. Experience in B2B SaaS is a plus. You will define metrics and run experiments.",
+   "job_apply_link": "https://www.linkedin.com/jobs/view/123", "job_publisher": "LinkedIn",
+   "job_posted_at_datetime_utc": "2026-12-23T10:00:00.000Z", "job_employment_type": "FULLTIME",
+   "job_min_salary": null, "job_max_salary": null, "job_salary_currency": null},
+  {"job_id": "js-2", "employer_name": "Fabrikam", "job_title": "Growth Product Manager",
+   "job_city": null, "job_state": null, "job_country": "IN", "job_is_remote": true,
+   "job_description": "Run growth experiments across the funnel. 2+ years of experience.",
+   "job_apply_link": "https://www.naukri.com/job/456", "job_posted_at_datetime_utc": "2026-12-25T10:00:00.000Z",
+   "job_employment_type": "FULLTIME", "job_min_salary": 1500000, "job_max_salary": 2500000, "job_salary_currency": "INR"}
+ ]
+}
