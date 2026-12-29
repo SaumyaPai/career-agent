@@ -1,0 +1,72 @@
+[
+ {
+  "categories": {
+   "commitment": "Full-Time",
+   "department": "Product",
+   "location": "Pune, Maharashtra",
+   "team": "Product Operations",
+   "allLocations": [
+    "Pune, Maharashtra",
+    "Bengaluru, Karnataka"
+   ]
+  },
+  "createdAt": 1788944388738,
+  "descriptionPlain": "Role Overview\nWe are transitioning our organization to an AI-first operational model. We are seeking an AI Product Engineer to architect and build the company\u2019s central intelligence engine.\nIn this role, you will be the primary builder of automated intelligence systems\u2014tools that not only retrieve insights but actively trigger workflows, and synthesize strategic intel across our entire business landscape.\nRole Profile\nThis is a high-impact, hands-on engineering role requiring a convergence of three distinct skill sets:\nSoftware Engineering (50%): Building scalable middleware, API integrations, and production-grade applications that connect our data stack to business tools (CRM, Marketing Automation, Support/Ticketing).\nAI Engineering (30%): Implementing Agentic workflows, RAG architectures, and LLMs to process unstructured data at scale.\nData Analytics (20%): Leveraging SQL and B2B SaaS metrics to ensure all automation is grounded in accurate, governed data.\nKey Responsibilities\n1. Building the \"Enterprise Brain\" (Architecture & Integration)\nDevelop a unified intelligence layer that ingests signals from disparate sources (Product Telemetry, CRM, Call Transcripts, Marketing inputs) and processes them into actionable outputs.\nBuild robust integrations/webhooks to push AI-generated insights directly into workflow tools (e.g., pushing \"Churn Risk\" alerts into Salesforce\n2. AI Logic & Agent Implementation\nArchitect \"Agentic\" workflows where LLMs are granted permission to perform t",
+  "id": "864ac315-d7c5-4cd5-ab44-0e33d08f48f1",
+  "lists": [],
+  "text": "AI Product Engineer",
+  "country": "IN",
+  "workplaceType": "hybrid",
+  "hostedUrl": "https://jobs.lever.co/mindtickle/864ac315-d7c5-4cd5-ab44-0e33d08f48f1",
+  "applyUrl": "https://jobs.lever.co/mindtickle/864ac315-d7c5-4cd5-ab44-0e33d08f48f1/apply"
+ },
+ {
+  "categories": {
+   "commitment": "Full-Time",
+   "department": "Sales",
+   "location": "Pune, Maharashtra",
+   "team": "Commercial Sales",
+   "allLocations": [
+    "Pune, Maharashtra"
+   ]
+  },
+  "createdAt": 1788378162309,
+  "descriptionPlain": "Who we are\nMindtickle is the leading AI-powered revenue enablement platform, helping sales teams learn faster, practice smarter, and perform at their best. We bring together onboarding, training, coaching, content, digital sales rooms, conversation intelligence, and AI role-plays into one platform so revenue teams have everything they need to build winning sellers.\nGlobal companies, like Fortune 500 organizations, trust Mindtickle to support their revenue teams. Customers and industry analysts have also recognized us. G2 has ranked us the #1 Sales Training & Onboarding platform for 28 consecutive quarters, and Forrester has recognized Mindtickle as a Leader in revenue enablement. Mindtickle was also recognized as AI-Based Sales Solution of the Year by the 2025 AI Breakthrough Awards and has received Stevie Awards for Technology Innovation and Customer Support Excellence.\nAt Mindtickle, we're helping companies create high-performing revenue teams, and we're looking for people who want to help shape what's next.\n\n\nThe Opportunity\nMindtickle's next chapter of growth lives inside the accounts we already have. We're looking for an Account Manager to own a portfolio of NAMER accounts end-to-end, building the relationships and territory plans that turn renewals into expansions, and expansions into bigger, stickier partnerships. You'll carry the number for revenue retention and growth across your book, with direct access to leadership whenever a deal needs a push, it's a founder-led ",
+  "id": "b60f985e-8624-4544-91da-643a87b6d601",
+  "lists": [],
+  "text": "Commercial Account Executive, Expansions",
+  "country": "IN",
+  "workplaceType": "hybrid",
+  "hostedUrl": "https://jobs.lever.co/mindtickle/b60f985e-8624-4544-91da-643a87b6d601",
+  "applyUrl": "https://jobs.lever.co/mindtickle/b60f985e-8624-4544-91da-643a87b6d601/apply"
+ },
+ {
+  "categories": {
+   "commitment": "Full-Time",
+   "department": "Customer Success & Pro Serv",
+   "location": "Pune, Maharashtra",
+   "team": "Support",
+   "allLocations": [
+    "Pune, Maharashtra"
+   ]
+  },
+  "createdAt": 1764861510906,
+  "descriptionPlain": "Who we are\nMindtickle is the leading AI-powered revenue enablement platform, helping sales teams learn faster, practice smarter, and perform at their best. We bring together onboarding, training, coaching, content, digital sales rooms, conversation intelligence, and AI role-plays into one platform so revenue teams have everything they need to build winning sellers.\nGlobal companies, like Fortune 500 organizations, trust Mindtickle to support their revenue teams. Customers and industry analysts have also recognized us. G2 has ranked us the #1 Sales Training & Onboarding platform for 28 consecutive quarters, and Forrester has recognized Mindtickle as a Leader in revenue enablement. Mindtickle was also recognized as AI-Based Sales Solution of the Year by the 2025 AI Breakthrough Awards and has received Stevie Awards for Technology Innovation and Customer Support Excellence.\nAt Mindtickle, we're helping companies create high-performing revenue teams, and we're looking for people who want to help shape what's next.\n\n\nJob Brief\u00a0\u00a0\n\u00a0\nMindtickle is hiring an experienced Customer Support Engineer - II to join our Customer Support Engineering team and become the technical heartbeat behind a global enterprise SaaS platform and our award-winning AI solutions. In this role, you will troubleshoot and resolve complex issues in a distributed system across backend services, APIs, data platform, UI interactions, and AI-powered solutions.\n\u00a0\nThis role demands a strong working knowledge of cloud f",
+  "id": "166a3fea-6a19-48da-9a7d-bbff7d3c2f95",
+  "lists": [
+   {
+    "text": "Key Responsibilities",
+    "content": "<div>\n<h4><strong>Operational Support and Issue Ownership</strong></h4>\n\n<li>\n<p>Respond rapidly to customer queries and drive issues to resolution.</p>\n</li>\n<li>\n<p>Provide timely workarounds and temporary solutions to customers for known issues, ensuring minimal disruption while long-term fixes are being implemented.</p>\n</li>\n<li>\n<p>Own support tickets end-to-end, ensuring SLA compliance and "
+   },
+   {
+    "text": "Requirements",
+    "content": "<div>\n<h4><strong>Experience and Background:</strong></h4>\n\n<li>\n<p><strong>4+ years of overall experience and 1-3 years</strong> of&nbsp;<strong>L2</strong> technical support experience in enterprise SaaS platforms/products (AWS Cloud preferred) in a customer-facing role.&nbsp;</p>\n\n</li><li>\n<p>Proven track record handling technical issues in production environments, supporting distributed syste"
+   }
+  ],
+  "text": "Customer Success Engineer - II",
+  "country": "IN",
+  "workplaceType": "onsite",
+  "hostedUrl": "https://jobs.lever.co/mindtickle/166a3fea-6a19-48da-9a7d-bbff7d3c2f95",
+  "applyUrl": "https://jobs.lever.co/mindtickle/166a3fea-6a19-48da-9a7d-bbff7d3c2f95/apply"
+ }
+]

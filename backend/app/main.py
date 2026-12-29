@@ -1,13 +1,16 @@
 """FastAPI entry point. Run locally with: uvicorn app.main:app --reload"""
 
 import logging
+from collections.abc import Callable
 
+import httpx2 as httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.ai.llm import LLMRouter, build_router
+from app.api.jobs import router as jobs_router
 from app.api.routes import router
 from app.api.studio import router as studio_router
 from app.auth import TokenVerifier
@@ -22,12 +25,17 @@ def create_app(
     *,
     verifier: TokenVerifier | None = None,
     llm: LLMRouter | None = None,
+    http_client: Callable[[], httpx.Client] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(title="Career agent API", version=__version__)
     app.state.settings = settings
     app.state.verifier = verifier or TokenVerifier.from_settings(settings)
     app.state.llm = llm or build_router(settings)
+    # Job sources are called with a fresh client per refresh; tests pass a fake one.
+    app.state.http_client = http_client or (
+        lambda: httpx.Client(timeout=30, headers={"User-Agent": "career-agent/1.0"})
+    )
 
     # Added before CORS so CORS wraps it: an unexpected error still reaches the browser
     # as a readable 500 with CORS headers, instead of looking like "can't reach the server".
@@ -71,10 +79,18 @@ def create_app(
                 "gemini": "ok" if settings.gemini_api_key else "missing",
                 "resume_reading": "ai" if groq else "basic rules (add GROQ_API_KEY)",
             },
+            "jobs": {
+                "adzuna": "ok"
+                if settings.adzuna_app_id and settings.adzuna_app_key
+                else "missing (add ADZUNA_APP_ID and ADZUNA_APP_KEY)",
+                "jsearch": "ok" if settings.jsearch_api_key else "not set (optional)",
+                "career_boards": "ok (no key needed)",
+            },
         }
 
     app.include_router(router)
     app.include_router(studio_router)
+    app.include_router(jobs_router)
     return app
 
 

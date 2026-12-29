@@ -131,6 +131,44 @@ Your resume text goes only to Groq for suggestions, never to Gemini or any searc
 
 **Job descriptions from LinkedIn:** tap **📷 Add screenshots of the job** under the job box and pick up to 5 screenshots. They're read on your phone, not uploaded. Other ways: press and hold text in a screenshot in Photos (Live Text) to copy it, or open the job in Safari with **Share → Copy link**, where the text can be copied.
 
+# Phase 3: Jobs and tracker
+
+Merging the Phase 3 PR adds the new tables on its own. Company career pages (Greenhouse, Lever, Ashby) need no key, so jobs work straight away. For many more jobs, add a free Adzuna key.
+
+## 11. Adzuna key (free, recommended)
+
+1. On your phone, open **developer.adzuna.com** → **Register**. Fill in the form (website: your Vercel app link is fine).
+2. After signing in, open **Dashboard** → **API access details**. You'll see an **Application ID** and an **Application Key**.
+3. In Render → your backend service → **Environment** → **Add environment variable**:
+   - `ADZUNA_APP_ID` = the Application ID
+   - `ADZUNA_APP_KEY` = the Application Key
+4. Tap **Save, rebuild and deploy**.
+
+## 12. JSearch key (optional)
+
+JSearch adds jobs from LinkedIn, Naukri and others. Its free plan allows about 200 searches a month, so the app uses it at most every 12 hours.
+
+1. Open **rapidapi.com**, sign up, search **JSearch** (by OpenWeb Ninja) → **Pricing** → subscribe to **Basic (free)**.
+2. On the JSearch page → **Endpoints**: copy the value shown as **X-RapidAPI-Key**.
+3. In Render → **Environment**: add `JSEARCH_API_KEY` = that value → **Save, rebuild and deploy**.
+
+Never paste keys into chat; only into Render.
+
+Check: open **API URL/health/setup**. Under `"jobs"` you should see `"adzuna": "ok"` (and `"jsearch": "ok"` if added). It never shows the keys.
+
+## Phase 3 sign-off checklist
+
+- [ ] CI is green on the PR, and **Apply database migrations** is green after merge
+- [ ] `/health/setup` shows `"adzuna": "ok"` (if you added the key)
+- [ ] Open the app → **Jobs** → **Refresh jobs**. Within a minute you see new jobs, best fit first. If a source had a problem, it says which; the rest still show
+- [ ] Open a job: you see why it fits and the gaps. **Open job** opens the real posting
+- [ ] Try **Filters** (city, fit, posted): the list changes
+- [ ] **Save to tracker** on a job → **Tracker**: it's under **Saved**. Change it to **Applied**, add a note and a follow-up date, close and reopen the app: still there
+- [ ] **Tailor resume** on a job: the Resume studio opens a new version named after the job, with the job description filled in for **Check score**
+- [ ] **Search on LinkedIn**: the links open LinkedIn's search for your roles and cities
+- [ ] **Add a job you found**: add 1–2 screenshots of a LinkedIn job → **Check fit**: you get a fit score
+- [ ] **Companies you follow**: turn one off, or add one (from its careers link, e.g. `jobs.lever.co/<name>`)
+
 ## If something doesn't work
 
 **The home-screen app won't sign you in, but Safari does:** your account was probably made with an email link and has no password. In Safari, open **Profile** → **Account** → **Set or change password**. Then sign in in the app with that password. (Or use **Forgot password?** in the app.)
