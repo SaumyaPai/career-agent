@@ -24,7 +24,7 @@ from tests.test_jobs_api import RECENT, add_track
 
 pytestmark = pytest.mark.db
 REAL_RUN = daily.run
-SECRET = "test-cron-secret-0123456789"
+FAKE_CRON = "fake-cron-value"  # made up for tests
 # 02:00 UTC is 07:30 in India: past the default 7:00 digest hour.
 MORNING = datetime(2026, 12, 30, 2, 0, tzinfo=UTC)
 
@@ -71,7 +71,7 @@ def make_client(db_url: str, **settings) -> tuple[TestClient, Fakes]:
     fakes = Fakes(db_url)
     base = dict(
         _env_file=None, database_url=db_url, supabase_url="https://example.supabase.co",
-        groq_api_key=None, gemini_api_key=None, cron_secret=SECRET,
+        groq_api_key=None, gemini_api_key=None, cron_secret=FAKE_CRON,
         supabase_secret_key="sb_secret_test", app_url="https://app.example",
     )  # fmt: skip
     app = create_app(
@@ -95,7 +95,7 @@ def phone_subscription() -> dict:
     }
 
 
-def run(client: TestClient, monkeypatch, when: datetime, secret: str | None = SECRET):
+def run(client: TestClient, monkeypatch, when: datetime, secret: str | None = FAKE_CRON):
     real = REAL_RUN  # the unpatched run, so repeated calls don't stack
     monkeypatch.setattr(daily, "run", lambda *a, **kw: real(*a, **{**kw, "now": when}))
     headers = {"X-Cron-Secret": secret} if secret else {}
