@@ -169,6 +169,48 @@ Check: open **API URL/health/setup**. Under `"jobs"` you should see `"adzuna": "
 - [ ] **Add a job you found**: add 1–2 screenshots of a LinkedIn job → **Check fit**: you get a fit score
 - [ ] **Companies you follow**: turn one off, or add one (from its careers link, e.g. `jobs.lever.co/<name>`)
 
+# Phase 4: Daily agent
+
+Merging the Phase 4 PR adds the new tables and the hourly **Daily agent** job on GitHub. Three things to set up, all on your phone. Never paste these values into chat.
+
+## 13. Run password (CRON_SECRET)
+
+The hourly GitHub job uses this to start the run; without it nobody else can.
+
+1. Make a long random password: iPhone **Settings → Passwords → +**, tap the password field and choose the **Strong Password** it suggests, then copy it. (Or type any 30+ random letters and numbers.)
+2. GitHub → **career-agent** repo → **Settings → Secrets and variables → Actions → New repository secret**: name `CRON_SECRET`, paste the value, **Add secret**.
+3. Render → your backend service → **Environment → Add environment variable**: `CRON_SECRET`, the **same** value → **Save, rebuild and deploy**.
+
+## 14. Invite-only sign-up (SUPABASE_SECRET_KEY)
+
+1. Supabase → your project → **Project Settings → API Keys** → **Secret keys**. Copy the secret key (starts with `sb_secret_`; tap **Create new secret key** if there's none). Keep it private: it can manage all accounts.
+2. Render → **Environment**: add `SUPABASE_SECRET_KEY` = that key → **Save, rebuild and deploy**.
+3. Supabase → **Authentication → Sign In / Providers** → turn **off** "Allow new users to sign up" → **Save**. Your account keeps working; new people can join only with your invite codes.
+
+## 15. Email digest (optional, Brevo)
+
+1. Sign up at **brevo.com** (free plan).
+2. **Senders, Domains & IPs → Senders → Add a sender**: your Gmail. Brevo emails you a code to confirm it.
+3. **SMTP & API → API Keys → Generate a new API key**, copy it.
+4. Render → **Environment**: `BREVO_API_KEY` = the key, `DIGEST_FROM_EMAIL` = your Gmail → **Save, rebuild and deploy**.
+
+The first emails may land in spam: mark one **Not spam**.
+
+Check: **API URL/health/setup** shows, under `"daily"`: `"schedule": "ok"`, `"invites": "ok"` and (if added) `"email": "ok"`.
+
+## Phase 4 sign-off checklist
+
+- [ ] CI is green on the PR, and **Apply database migrations** is green after merge
+- [ ] `/health/setup` shows `"schedule": "ok"` and `"invites": "ok"`
+- [ ] Open the app **from your Home Screen** → **Settings** → **Turn on notifications** → allow → **Send a test notification**: it arrives on your phone (T4.6)
+- [ ] **Settings → Morning digest**: check the time (7:00 am) and channels, **Save**
+- [ ] **Today** → **Make today's digest now**: you see today's top jobs; open one
+- [ ] GitHub → **Actions → Daily agent → Run workflow**: the run is green (it prints only counts)
+- [ ] Next morning: the notification arrives around your digest time; tapping it opens **Today**
+- [ ] **Settings → Invite friends → New invite code → Share**: a friend can create an account with it (and only once)
+
+**Good to know:** GitHub pauses scheduled jobs in a public repo after 60 days without any commits. If the digest stops, open **Actions → Daily agent** and tap **Enable workflow**.
+
 ## If something doesn't work
 
 **The home-screen app won't sign you in, but Safari does:** your account was probably made with an email link and has no password. In Safari, open **Profile** → **Account** → **Set or change password**. Then sign in in the app with that password. (Or use **Forgot password?** in the app.)

@@ -7,6 +7,7 @@ import { SetNewPassword, SignIn } from "./SignIn";
 
 const NAV = [
   { href: "/", name: "Home" },
+  { href: "/today", name: "Today" },
   { href: "/profile", name: "Profile" },
   { href: "/tracks", name: "Job tracks" },
   { href: "/resume", name: "Resume" },
@@ -26,10 +27,18 @@ function Header() {
           <span className="text-lg font-semibold">Career agent</span>
         </Link>
         {session && (
+          <Link
+            href="/settings"
+            className="ml-auto inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold underline-offset-4 hover:underline"
+          >
+            Settings
+          </Link>
+        )}
+        {session && (
           <button
             type="button"
             onClick={signOut}
-            className="ml-auto min-h-11 rounded-lg px-2 text-sm font-semibold underline-offset-4 hover:underline"
+            className="min-h-11 rounded-lg px-2 text-sm font-semibold underline-offset-4 hover:underline"
           >
             Sign out
           </button>

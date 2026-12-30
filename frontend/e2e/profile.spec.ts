@@ -29,21 +29,51 @@ test("sign in with email and password", async ({ page }) => {
   expect(body).toMatchObject({ email: "tester@example.com", password: "not-the-password" });
 });
 
-test("create an account, then confirm by email", async ({ page }) => {
+test("create an account with an invite code, then you're signed in (T4.7)", async ({ page }) => {
   await stubSupabase(page);
-  let body: Record<string, unknown> | null = null;
-  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/signup**`, (route) => {
-    body = route.request().postDataJSON();
-    return json(route, { id: "00000000-0000-4000-8000-000000000002", email: "new@example.com" });
+  let signup: Record<string, unknown> | null = null;
+  let login: Record<string, unknown> | null = null;
+  await page.route("**/signup", (route) => {
+    signup = route.request().postDataJSON();
+    if (signup?.invite_code !== "ABCD2345") {
+      return json(route, { detail: "That invite code isn't valid, or it was already used." }, 403);
+    }
+    return json(route, { created: true }, 201);
   });
+  await page.route(`https://${SUPABASE_REF}.supabase.co/auth/v1/token**`, (route) => {
+    login = route.request().postDataJSON();
+    const now = Math.floor(Date.now() / 1000);
+    return json(route, {
+      access_token: "new-token",
+      refresh_token: "r",
+      token_type: "bearer",
+      expires_in: 3600,
+      expires_at: now + 3600,
+      user: {
+        id: "00000000-0000-4000-8000-000000000002",
+        aud: "authenticated",
+        email: "new@example.com",
+        app_metadata: {},
+        user_metadata: {},
+      },
+    });
+  });
+  await page.route("**/me/profile", (route) => json(route, { profile: null, resume: null }));
+  await page.route("**/me/tracks", (route) => json(route, []));
   await page.goto("/profile");
-  await page.getByRole("button", { name: "New here? Create an account" }).click();
+  await page.getByRole("button", { name: "Have an invite code? Create an account" }).click();
   await page.getByLabel("Email", { exact: true }).fill("new@example.com");
   await page.getByLabel(/^Password/).fill("a-good-password");
+  await page.getByLabel("Invite code").fill("wrong123");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("We sent a confirmation link")).toBeVisible();
-  expect(body).toMatchObject({ email: "new@example.com", password: "a-good-password" });
-  await expect(page.getByText(/sign-in link/)).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: "isn't valid" })).toBeVisible();
+  expect(login).toBeNull();
+
+  await page.getByLabel("Invite code").fill("abcd2345");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Create your account" })).toHaveCount(0);
+  expect(signup).toMatchObject({ email: "new@example.com", invite_code: "ABCD2345" });
+  expect(login).toMatchObject({ email: "new@example.com", password: "a-good-password" });
 });
 
 test("upload a resume, then edit the profile", async ({ page }) => {

@@ -2,7 +2,7 @@
 
 A free, installable web app that runs a job search for the roles you choose (AI PM, Growth PM, SDE, Business Analyst and more). It reads your resume, finds matching jobs every morning, scores your fit, tailors your resume and plans your LinkedIn posts.
 
-**Status:** Phase 3 (jobs and tracker) of 8. See the [architecture and phase plan](https://claude.ai/artifact/ShiQuajNRyKU7drnZ5vhEt).
+**Status:** Phase 4 (daily agent) of 8. See the [architecture and phase plan](https://claude.ai/artifact/ShiQuajNRyKU7drnZ5vhEt).
 
 ## How it fits together
 
