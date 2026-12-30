@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     # JSearch on RapidAPI (optional, free plan ~200 calls a month).
     jsearch_api_key: str | None = None
 
+    # Daily agent (Phase 4). The scheduled GitHub job sends this in X-Cron-Secret.
+    cron_secret: str | None = None
+    # Where notification and email links point.
+    app_url: str = "https://career-agent-ochre.vercel.app"
+    # Email digest through Brevo (optional, free 300 a day).
+    brevo_api_key: str | None = None
+    digest_from_email: str | None = None
+    # Supabase secret key: creates accounts for invited friends (sign-up is otherwise closed).
+    supabase_secret_key: str | None = None
+    max_users: int = 20
+
     @field_validator("allowed_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:

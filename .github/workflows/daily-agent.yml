@@ -1,0 +1,48 @@
+name: Daily agent
+
+# Every hour at :30 UTC, which is on the hour in India (IST = UTC+5:30). The server sends
+# each person their digest at the hour they chose in Settings (default 7:00 am).
+on:
+  schedule:
+    - cron: "30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      API_URL: ${{ vars.API_URL || 'https://career-agent-api-cs7u.onrender.com' }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Waiting for setup
+        if: env.CRON_SECRET == ''
+        run: echo "::notice::Add the CRON_SECRET repository secret to turn on the daily agent."
+
+      - name: Wake the server (the free plan sleeps when idle)
+        if: env.CRON_SECRET != ''
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 30 "$API_URL/health" > /dev/null; then
+              echo "Server is awake."; exit 0
+            fi
+            echo "Waiting for the server ($i/12)..."; sleep 15
+          done
+          echo "::error::The server didn't wake up."; exit 1
+
+      - name: Run the daily agent
+        if: env.CRON_SECRET != ''
+        # Only counts are printed: logs of a public repo are public.
+        run: |
+          code=$(curl -sS --retry 2 --retry-delay 20 --max-time 900 -o result.json \
+            -w "%{http_code}" -X POST -H "X-Cron-Secret: $CRON_SECRET" "$API_URL/internal/run")
+          if [ "$code" != "200" ]; then
+            echo "::error::Run failed with HTTP $code"; exit 1
+          fi
+          python3 -c "import json; d = json.load(open('result.json')); print({k: d.get(k) for k in ('due', 'digests', 'push', 'email', 'errors')})"

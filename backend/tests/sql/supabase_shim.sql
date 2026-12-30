@@ -4,7 +4,9 @@ create schema if not exists auth;
 
 create table if not exists auth.users (
     id uuid primary key,
-    email text
+    email text,
+    -- clock_timestamp: rows added in one statement still get increasing times, as in Supabase
+    created_at timestamptz not null default clock_timestamp()
 );
 
 create or replace function auth.uid() returns uuid

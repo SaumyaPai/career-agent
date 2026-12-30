@@ -316,8 +316,13 @@ def test_build_tasks_skips_sources_without_keys() -> None:
         {"company": "A", "ats": "greenhouse", "slug": "a", "active": True},
         {"company": "B", "ats": "lever", "slug": "b", "active": False},
     ]
-    tasks = build_tasks(S(), client, [track("ai-pm")], wl, jsearch_due=True)
+    tasks = build_tasks(S(), client, [track("ai-pm")], wl, jsearch_limit=3)
     assert [(t.source, t.label) for t in tasks] == [("greenhouse", "A")]
     S.adzuna_app_id, S.adzuna_app_key, S.jsearch_api_key = "i", "k", "j"
-    sources = [t.source for t in build_tasks(S(), client, [track("ai-pm")], wl, False)]
-    assert "adzuna" in sources and "jsearch" not in sources  # JSearch not due yet
+    sources = [t.source for t in build_tasks(S(), client, [track("ai-pm")], wl, 0)]
+    assert "adzuna" in sources and "jsearch" not in sources  # JSearch budget used up
+    both = [track("ai-pm", id="a"), track("ai-pm", id="b"), track("sde", id="c")]
+    shared = build_tasks(S(), client, both, wl + wl, jsearch_limit=5)
+    labels = [(t.source, t.label) for t in shared]
+    assert len(labels) == len(set(labels))  # T4.8: the same search or company asked once
+    assert sum(1 for s, _ in labels if s == "jsearch") == 2
