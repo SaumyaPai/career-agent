@@ -1,0 +1,2 @@
+# False positives only: made-up test values, never real keys.
+a824dadc099b71f59c106b210ac022b03d6052f4:backend/tests/test_agent_api.py:generic-api-key:27
