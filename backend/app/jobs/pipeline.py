@@ -29,7 +29,8 @@ log = logging.getLogger(__name__)
 DAYS = 14  # how far back to look
 AI_PER_RUN = 15  # AI scores per refresh, to stay inside free limits
 MAX_ADZUNA_CALLS = 24
-JSEARCH_EVERY = timedelta(hours=12)  # ~200 free calls a month
+JSEARCH_MONTHLY = 180  # free plan ~200 calls a month, for everyone together
+JSEARCH_PER_RUN = 6
 MIN_GAP = timedelta(minutes=10)
 
 
@@ -93,29 +94,32 @@ def build_tasks(
     client: httpx.Client,
     tracks: list[dict],
     watchlist: list[dict],
-    jsearch_due: bool,
+    jsearch_limit: int,
+    adzuna_limit: int = MAX_ADZUNA_CALLS,
 ) -> list[Task]:
+    """Searches for these tracks and career pages. The same search or company is asked once,
+    even when several people's tracks want it (test T4.8)."""
     tasks: list[Task] = []
-    if settings.adzuna_app_id and settings.adzuna_app_key:
-        for q in all_queries(tracks)[:MAX_ADZUNA_CALLS]:
+    app_id, app_key = settings.adzuna_app_id, settings.adzuna_app_key
+    if app_id and app_key:
+        for q in all_queries(tracks)[:adzuna_limit]:
             tasks.append(
                 Task(
                     "adzuna",
                     f"{q.title} · {q.city or 'India'}",
-                    lambda q=q: fetch_adzuna(
-                        client,
-                        settings.adzuna_app_id,
-                        settings.adzuna_app_key,
-                        q.title,
-                        q.city,
-                        DAYS,
-                    ),
+                    lambda q=q: fetch_adzuna(client, app_id, app_key, q.title, q.city, DAYS),
                 )
             )
-    if settings.jsearch_api_key and jsearch_due:
+    if settings.jsearch_api_key and jsearch_limit > 0:
+        seen: set[tuple[str, str | None]] = set()
         for t in tracks:
+            if not t.get("active", True):
+                continue
             title = (t.get("title_synonyms") or [t["name"]])[0]
             city = (t.get("cities") or [None])[0]
+            if (title.lower(), city) in seen or len(seen) >= jsearch_limit:
+                continue
+            seen.add((title.lower(), city))
             tasks.append(
                 Task(
                     "jsearch",
@@ -125,14 +129,14 @@ def build_tasks(
                     ),
                 )
             )
+    boards: set[tuple[str, str]] = set()
     for w in watchlist:
-        if w["active"] and w["ats"] in BOARD_FETCHERS:
+        key = (w["ats"], w["slug"].lower())
+        if w["active"] and w["ats"] in BOARD_FETCHERS and key not in boards:
+            boards.add(key)
             fetch = BOARD_FETCHERS[w["ats"]]
-            tasks.append(
-                Task(
-                    w["ats"], w["company"], lambda w=w, f=fetch: f(client, w["slug"], w["company"])
-                )
-            )
+            run = lambda w=w, f=fetch: f(client, w["slug"], w["company"])  # noqa: E731
+            tasks.append(Task(w["ats"], w["company"], run))
     return tasks
 
 
@@ -154,6 +158,76 @@ def match_jobs(
     return out
 
 
+def jsearch_allowance(conn: psycopg.Connection, now: datetime) -> int:
+    """JSearch's free plan is ~200 calls a month for the whole app, shared by everyone."""
+    used = store.source_calls_this_month(conn, "jsearch", now.date())
+    return max(0, min(JSEARCH_PER_RUN, JSEARCH_MONTHLY - used))
+
+
+@dataclass
+class Collected:
+    jobs: list[Job]
+    fetched: int
+    sources: dict[str, dict]
+
+
+def collect(
+    conn: psycopg.Connection,
+    settings: Any,
+    client: httpx.Client,
+    tracks: list[dict],
+    watchlist: list[dict],
+    now: datetime,
+    adzuna_limit: int = MAX_ADZUNA_CALLS,
+) -> Collected:
+    """Fetches every source once for all these tracks; cleans and merges the jobs."""
+    tasks = build_tasks(
+        settings, client, tracks, watchlist, jsearch_allowance(conn, now), adzuna_limit
+    )
+    postings, sources = run_tasks(tasks)
+    if calls := sources.get("jsearch", {}).get("calls"):
+        store.add_source_calls(conn, "jsearch", now.date(), calls)
+        conn.commit()
+    return Collected(fresh(merge([normalise(p) for p in postings]), now), len(postings), sources)
+
+
+def score_for_user(
+    conn: psycopg.Connection,
+    user_id: uuid.UUID,
+    jobs: list[Job],
+    tracks: list[dict],
+    profile_text: str,
+    summary: str,
+    llm: LLMRouter,
+    now: datetime,
+    ai_limit: int = AI_PER_RUN,
+) -> dict:
+    """Saves this person's matches among the fetched jobs; AI checks the best new ones."""
+    tracks = [t for t in tracks if t.get("active", True)]
+    matched = match_jobs(jobs, tracks, profile_text, now)
+    ids = store.upsert_jobs(conn, list({j.fingerprint: j for j, _, _ in matched}.values()))
+    new_for_ai = []
+    for job, track, fit in matched:
+        job_id, _ = ids[job.fingerprint]
+        if store.upsert_match(conn, user_id, job_id, track["id"], fit):
+            new_for_ai.append((fit.score, job_id, job, track))
+    conn.commit()
+
+    ai_done = 0
+    for _, job_id, job, track in sorted(new_for_ai, key=lambda x: -x[0])[:ai_limit]:
+        fit = ai_fit(job, track, summary, llm)
+        if fit is None:
+            break  # AI unavailable or rate-limited: keep the rule scores
+        store.set_ai_fit(conn, user_id, job_id, track["id"], fit)
+        ai_done += 1
+    conn.commit()
+    return {
+        "matched": len({j.fingerprint for j, _, _ in matched}),
+        "new": sum(1 for _, inserted in ids.values() if inserted),
+        "ai_scored": ai_done,
+    }
+
+
 def refresh(
     conn: psycopg.Connection,
     user_id: uuid.UUID,
@@ -166,6 +240,7 @@ def refresh(
     summary: str,
     now: datetime | None = None,
 ) -> dict:
+    """The Refresh jobs button: one person's tracks and companies."""
     now = now or datetime.now(UTC)
     tracks = [t for t in tracks if t.get("active", True)]
     if not tracks:
@@ -176,41 +251,9 @@ def refresh(
         raise RefreshError(f"Jobs were just refreshed. Try again in {wait} min.")
 
     store.seed_watchlist(conn, user_id)
-    watchlist = store.list_watchlist(conn, user_id)
-    last_js = store.last_source_run(conn, user_id, "jsearch")
-    jsearch_due = last_js is None or now - last_js >= JSEARCH_EVERY
-
-    tasks = build_tasks(settings, client, tracks, watchlist, jsearch_due)
-    postings, source_stats = run_tasks(tasks)
-
-    jobs = fresh(merge([normalise(p) for p in postings]), now)
-    matched = match_jobs(jobs, tracks, profile_text, now)
-    ids = store.upsert_jobs(conn, list({j.fingerprint: j for j, _, _ in matched}.values()))
-
-    new_for_ai = []
-    for job, track, fit in matched:
-        job_id, _ = ids[job.fingerprint]
-        if store.upsert_match(conn, user_id, job_id, track["id"], fit):
-            new_for_ai.append((fit.score, job_id, job, track))
-    conn.commit()
-
-    ai_done = 0
-    for _, job_id, job, track in sorted(new_for_ai, key=lambda x: -x[0])[:AI_PER_RUN]:
-        fit = ai_fit(job, track, summary, llm)
-        if fit is None:
-            break  # AI unavailable or rate-limited: keep the rule scores
-        store.set_ai_fit(conn, user_id, job_id, track["id"], fit)
-        ai_done += 1
-
-    stats = {
-        "sources": source_stats,
-        "fetched": len(postings),
-        "unique": len(jobs),
-        "matched": len({j.fingerprint for j, _, _ in matched}),
-        "new": sum(1 for fp, (_, inserted) in ids.items() if inserted),
-        "ai_scored": ai_done,
-        "jsearch_skipped": bool(settings.jsearch_api_key) and not jsearch_due,
-    }
+    got = collect(conn, settings, client, tracks, store.list_watchlist(conn, user_id), now)
+    scored = score_for_user(conn, user_id, got.jobs, tracks, profile_text, summary, llm, now)
+    stats = {"sources": got.sources, "fetched": got.fetched, "unique": len(got.jobs), **scored}
     store.save_run(conn, user_id, now, stats)
     conn.commit()
     return stats

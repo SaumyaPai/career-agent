@@ -67,3 +67,16 @@ Run the frontend E2E tests locally with the same fake Supabase values as CI:
 | T3.11 | Add a job yourself (pasted or from screenshots): it gets a fit check against your tracks and can be saved | `backend/tests/test_jobs_api.py`, `frontend/src/components/JobsScreen.test.tsx` |
 | T3.12 | Tailor resume makes a copy of your main resume with the job filled in, and links it to the tracker item | `backend/tests/test_jobs_api.py`, `frontend/src/components/JobsScreen.test.tsx` |
 
+## Phase 4: Daily agent
+
+| ID | Test | Where |
+| --- | --- | --- |
+| T4.1 | Calling the run endpoint with no or a wrong secret gets 401 and nothing runs; with no secret set on the server it gets 503 | `backend/tests/test_agent_api.py` |
+| T4.2 | A second run the same day finds nobody due; no duplicate jobs or digests; "Run now" returns the same digest; a job is never in two digests | `backend/tests/test_agent_api.py` |
+| T4.3 | A source that fails mid-run is logged in the run's stats and the run still finishes and sends | `backend/tests/test_agent_api.py` |
+| T4.4 | Digest with data (top 5 per track, each job once, follow-ups due) and with nothing new (friendly empty state); push and email text | `backend/tests/test_agent.py`, `frontend/src/components/TodayScreen.test.tsx`, `frontend/e2e/daily.spec.ts` |
+| T4.5 | The schedule runs every hour at :30 UTC (on the hour in India); 01:30 UTC is 07:00 IST, the default digest hour | `backend/tests/test_agent.py` |
+| T4.6 | A test notification is encrypted, signed and sent only to real push services; turning on and testing from Settings; **on your phone: the notification arrives (by hand)** | `backend/tests/test_agent.py`, `backend/tests/test_agent_api.py`, `frontend/src/components/SettingsScreen.test.tsx` |
+| T4.7 | Sign-up without a valid invite is refused; with one it works once; when the app is full the next person gets a waitlist message (tested with a cap of 3; the real cap is 20) | `backend/tests/test_agent_api.py`, `frontend/src/components/SignIn.test.tsx`, `frontend/e2e/profile.spec.ts` |
+| T4.8 | Two people with different tracks run the same morning: each digest holds only their tracks; a career page both follow is fetched once | `backend/tests/test_agent_api.py`, `backend/tests/test_jobs.py` |
+

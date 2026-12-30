@@ -1,5 +1,5 @@
-/* Career agent service worker: offline page now, push notifications from Phase 4. */
-const CACHE = "career-agent-v1";
+/* Career agent service worker: offline page and morning digest notifications. */
+const CACHE = "career-agent-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -23,17 +23,36 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  const data = event.data ? event.data.json() : {};
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
   event.waitUntil(
     self.registration.showNotification(data.title || "Career agent", {
       body: data.body || "",
       icon: "/icons/icon-192.png",
-      data: { url: data.url || "/" },
+      badge: "/icons/icon-192.png",
+      tag: "daily-digest",
+      data: { url: data.url || "/today" },
     }),
   );
 });
 
+// Tapping the notification opens the digest, reusing an open app window if there is one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow(event.notification.data?.url || "/"));
+  const url = new URL(event.notification.data?.url || "/today", self.location.origin);
+  const target = url.origin === self.location.origin ? url.href : self.location.origin + "/today";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin && "focus" in w) {
+          return w.navigate(target).then((c) => (c || w).focus());
+        }
+      }
+      return self.clients.openWindow(target);
+    }),
+  );
 });

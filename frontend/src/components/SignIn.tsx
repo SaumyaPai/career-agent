@@ -2,6 +2,7 @@
 
 import type { AuthError } from "@supabase/supabase-js";
 import { useState } from "react";
+import { apiBaseUrl, errorMessage } from "@/lib/api";
 import { useAuth } from "./AuthProvider";
 import { btnPrimary, Card, ErrorNote, input, label } from "./ui";
 
@@ -9,7 +10,25 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD = 8;
 
 type Mode = "signin" | "signup" | "reset";
-type Sent = { kind: "confirm" | "reset"; email: string };
+type Sent = { kind: "reset"; email: string };
+
+/** Accounts are made by the server, only with an invite code from the app's owner. */
+export async function createAccount(email: string, password: string, code: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${apiBaseUrl()}/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, invite_code: code }),
+    });
+  } catch {
+    throw new Error("Can't reach the server. Check your connection and try again.");
+  }
+  if (!res.ok) {
+    const body: unknown = await res.json().catch(() => null);
+    throw new Error(errorMessage(res.status, body));
+  }
+}
 
 const TITLES: Record<Mode, string> = {
   signin: "Sign in",
@@ -40,6 +59,7 @@ export function SignIn() {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
   const [busy, setBusy] = useState(false);
@@ -84,19 +104,22 @@ export function SignIn() {
     if (mode === "signup" && password.length < MIN_PASSWORD) {
       return setError(`Use at least ${MIN_PASSWORD} characters for your password.`);
     }
-    const here = window.location.href.split("#")[0];
+    if (mode === "signup" && code.trim().length < 6) {
+      return setError("Enter the invite code you were sent.");
+    }
     void run(async () => {
       if (mode === "signin") {
         const { error: err } = await auth.signInWithPassword({ email: value, password });
         if (err) setError(authMessage(err));
       } else if (mode === "signup") {
-        const { data, error: err } = await auth.signUp({
-          email: value,
-          password,
-          options: { emailRedirectTo: here },
-        });
+        try {
+          await createAccount(value, password, code.trim());
+        } catch (err) {
+          setError((err as Error).message);
+          return;
+        }
+        const { error: err } = await auth.signInWithPassword({ email: value, password });
         if (err) setError(authMessage(err));
-        else if (!data.session) setSent({ kind: "confirm", email: value });
       } else {
         const { error: err } = await auth.resetPasswordForEmail(value, {
           redirectTo: `${window.location.origin}/profile`,
@@ -114,18 +137,10 @@ export function SignIn() {
     const where = <strong className="break-all">{sent.email}</strong>;
     return (
       <Card title="Check your email">
-        {sent.kind === "confirm" && (
-          <p>
-            We sent a confirmation link to {where}. Tap it once to confirm your account (it may open
-            in your browser). Then come back here and sign in with your password.
-          </p>
-        )}
-        {sent.kind === "reset" && (
-          <p>
-            We sent a password reset link to {where}. Tap it to choose a new password, then sign in
-            here with the new password.
-          </p>
-        )}
+        <p>
+          We sent a password reset link to {where}. Tap it to choose a new password, then sign in
+          here with the new password.
+        </p>
         <button type="button" className={`${btnPrimary} mt-4`} onClick={() => go("signin")}>
           Back to sign in
         </button>
@@ -143,8 +158,8 @@ export function SignIn() {
     <Card title={TITLES[mode]}>
       {mode === "signup" && (
         <p className="text-muted">
-          We&apos;ll email you once to confirm it&apos;s you. After that, sign in with your email
-          and password, also inside the installed app.
+          Career agent is invite-only. Enter the code you were sent; you&apos;ll be signed in
+          straight away.
         </p>
       )}
       <form onSubmit={submit} className="space-y-4" noValidate>
@@ -192,6 +207,23 @@ export function SignIn() {
             </label>
           </div>
         )}
+        {mode === "signup" && (
+          <div>
+            <label htmlFor="invite" className={label}>
+              Invite code
+            </label>
+            <input
+              id="invite"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              maxLength={16}
+              className={`${input} uppercase tracking-widest`}
+            />
+          </div>
+        )}
         <ErrorNote>{error}</ErrorNote>
         <button type="submit" disabled={busy} className={btnPrimary}>
           {submitLabel}
@@ -201,7 +233,7 @@ export function SignIn() {
         {mode === "signin" && (
           <>
             <button type="button" className={linkBtn} onClick={() => go("signup")}>
-              New here? Create an account
+              Have an invite code? Create an account
             </button>
             <button type="button" className={linkBtn} onClick={() => go("reset")}>
               Forgot password?

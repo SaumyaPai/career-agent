@@ -10,6 +10,7 @@ pytestmark = pytest.mark.db
 
 ALICE, BOB = uuid.uuid4(), uuid.uuid4()
 PHASE3 = ["job_matches", "applications", "watchlist", "job_runs", "job_settings"]
+PHASE4 = ["notification_settings", "push_subscriptions", "digests"]
 
 
 def _seed(url: str) -> None:
@@ -56,6 +57,21 @@ def _seed(url: str) -> None:
             )
             conn.execute("insert into public.job_runs (user_id) values (%s)", (uid,))
             conn.execute("insert into public.job_settings (user_id) values (%s)", (uid,))
+            conn.execute("insert into public.notification_settings (user_id) values (%s)", (uid,))
+            conn.execute(
+                "insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)"
+                " values (%s, %s, 'k', 'a')",
+                (uid, f"https://push.example.com/{uid}"),
+            )
+            conn.execute(
+                "insert into public.digests (user_id, digest_date, content)"
+                " values (%s, '2026-12-30', '{}')",
+                (uid,),
+            )
+            conn.execute(
+                "insert into public.invites (code, created_by) values (%s, %s)",
+                ("INV" + uid.hex[:6].upper(), uid),
+            )
 
 
 def _as(conn: psycopg.Connection, role: str, sub: uuid.UUID | None) -> None:
@@ -64,7 +80,9 @@ def _as(conn: psycopg.Connection, role: str, sub: uuid.UUID | None) -> None:
     conn.execute("select set_config('request.jwt.claims', %s, false)", (claims,))
 
 
-@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions", *PHASE3])
+@pytest.mark.parametrize(
+    "table", ["profiles", "tracks", "resumes", "resume_versions", *PHASE3, *PHASE4]
+)
 def test_user_sees_only_own_rows(migrated_db: str, table: str) -> None:
     _seed(migrated_db)
     with psycopg.connect(migrated_db) as conn:
@@ -73,7 +91,9 @@ def test_user_sees_only_own_rows(migrated_db: str, table: str) -> None:
     assert rows == [(ALICE,)]
 
 
-@pytest.mark.parametrize("table", ["profiles", "tracks", "resumes", "resume_versions", *PHASE3])
+@pytest.mark.parametrize(
+    "table", ["profiles", "tracks", "resumes", "resume_versions", *PHASE3, *PHASE4]
+)
 def test_anonymous_sees_nothing(migrated_db: str, table: str) -> None:
     _seed(migrated_db)
     with psycopg.connect(migrated_db) as conn:
@@ -139,3 +159,22 @@ def test_jobs_are_shared_read_only(migrated_db: str) -> None:
     with psycopg.connect(migrated_db) as conn:
         _as(conn, "anon", None)
         assert conn.execute("select count(*) from public.jobs").fetchone() == (0,)
+
+
+def test_invites_are_private_to_their_creator(migrated_db: str) -> None:
+    _seed(migrated_db)
+    with psycopg.connect(migrated_db) as conn:
+        _as(conn, "authenticated", ALICE)
+        rows = conn.execute("select created_by from public.invites").fetchall()
+    assert rows == [(ALICE,)]
+
+
+@pytest.mark.parametrize("table", ["app_secrets", "source_usage", "agent_runs"])
+def test_server_only_tables_are_closed(migrated_db: str, table: str) -> None:
+    with psycopg.connect(migrated_db, autocommit=True) as conn:
+        conn.execute("insert into public.app_secrets (key, value) values ('k', 'secret')")
+        for role, sub in (("authenticated", ALICE), ("anon", None)):
+            _as(conn, role, sub)
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(f"select * from public.{table}")
+            conn.execute("reset role")

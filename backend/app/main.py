@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.ai.llm import LLMRouter, build_router
+from app.api.agent import router as agent_router
 from app.api.jobs import router as jobs_router
 from app.api.routes import router
 from app.api.studio import router as studio_router
@@ -86,11 +87,21 @@ def create_app(
                 "jsearch": "ok" if settings.jsearch_api_key else "not set (optional)",
                 "career_boards": "ok (no key needed)",
             },
+            "daily": {
+                "schedule": "ok" if settings.cron_secret else "missing (add CRON_SECRET)",
+                "email": "ok"
+                if settings.brevo_api_key and settings.digest_from_email
+                else "not set (optional: BREVO_API_KEY and DIGEST_FROM_EMAIL)",
+                "invites": "ok"
+                if settings.supabase_secret_key
+                else "missing (add SUPABASE_SECRET_KEY)",
+            },
         }
 
     app.include_router(router)
     app.include_router(studio_router)
     app.include_router(jobs_router)
+    app.include_router(agent_router)
     return app
 
 

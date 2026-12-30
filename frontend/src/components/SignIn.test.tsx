@@ -46,23 +46,51 @@ describe("SignIn with password (T1.10)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Wrong email or password.");
   });
 
-  it("creates an account and asks to confirm the email", async () => {
+  it("creates an account with an invite code, then signs in (T4.7)", async () => {
     const { auth, user } = setup();
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ detail: "That invite code isn't valid, or it was already used." }),
+          {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ created: true }), { status: 201 }));
     await user.click(screen.getByRole("button", { name: /Create an account/ }));
     await user.type(screen.getByLabelText("Email"), "me@example.com");
     await user.type(screen.getByLabelText(/Password/), "short");
     await user.click(screen.getByRole("button", { name: "Create account" }));
     expect(screen.getByRole("alert")).toHaveTextContent("at least 8");
-    expect(auth.signUp).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText(/Password/), "-enough");
     await user.click(screen.getByRole("button", { name: "Create account" }));
-    expect(auth.signUp).toHaveBeenCalledWith(
-      expect.objectContaining({ email: "me@example.com", password: "short-enough" }),
+    expect(screen.getByRole("alert")).toHaveTextContent("invite code");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText("Invite code"), "abcd2345");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("isn't valid");
+    expect(auth.signInWithPassword).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await vi.waitFor(() =>
+      expect(auth.signInWithPassword).toHaveBeenCalledWith({
+        email: "me@example.com",
+        password: "short-enough",
+      }),
     );
-    expect(await screen.findByText(/confirmation link/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Back to sign in" }));
-    expect(screen.getByLabelText("Password")).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(String(url)).toMatch(/\/signup$/);
+    expect(JSON.parse(String(init!.body))).toEqual({
+      email: "me@example.com",
+      password: "short-enough",
+      invite_code: "ABCD2345",
+    });
+    fetchMock.mockRestore();
   });
 
   it("sends a password reset email", async () => {

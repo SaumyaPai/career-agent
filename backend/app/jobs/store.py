@@ -184,13 +184,21 @@ def last_run(conn: psycopg.Connection, user_id: uuid.UUID) -> dict[str, Any] | N
     ).fetchone()
 
 
-def last_source_run(conn: psycopg.Connection, user_id: uuid.UUID, source: str) -> Any:
+def source_calls_this_month(conn: psycopg.Connection, source: str, day: Any) -> int:
     row = conn.execute(
-        "select max(started_at) as at from public.job_runs "
-        "where user_id = %s and (stats -> 'sources' -> %s ->> 'calls')::int > 0",
-        (user_id, source),
+        "select coalesce(sum(calls), 0) as n from public.source_usage "
+        "where source = %s and day >= date_trunc('month', %s::date)",
+        (source, day),
     ).fetchone()
-    return row["at"] if row else None
+    return int(row["n"])
+
+
+def add_source_calls(conn: psycopg.Connection, source: str, day: Any, calls: int) -> None:
+    conn.execute(
+        "insert into public.source_usage (source, day, calls) values (%s, %s, %s) "
+        "on conflict (source, day) do update set calls = source_usage.calls + excluded.calls",
+        (source, day, calls),
+    )
 
 
 def save_run(conn: psycopg.Connection, user_id: uuid.UUID, started_at: Any, stats: dict) -> None:
